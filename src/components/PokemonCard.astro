@@ -16,8 +16,8 @@ const p = projects.find((x) => x.name === "Pokémon Bot")!;
     <span class="mono">servers today</span>
   </div>
   <div class="legacy__body">
-    <p class="legacy__meta mono">
-      {p.role} · {p.period}
+    <p class="legacy__meta mono dots">
+      <span><span>{p.role}</span><span>{p.period}</span></span>
     </p>
     <h3 id="work-pokemon">{p.name}</h3>
     <p class="legacy__text">
@@ -92,10 +92,6 @@ const p = projects.find((x) => x.name === "Pokémon Bot")!;
   }
 
   .legacy__meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.55rem;
     font-size: 0.75rem;
     color: var(--muted);
   }

@@ -33,10 +33,10 @@ export const incidents: Incident[] = [
   {
     title: "Drivers received data meant for managers",
     short:
-      "The role check ran after c.Next(), when the handler had already responded. Authorization now aborts the chain first.",
+      "The role check ran after c.Next(), when the handler had already responded. Authorisation now aborts the chain first.",
     cause:
       "A Gin middleware ran its role check after calling c.Next(), so by the time the check failed, the handler had already written the response.",
-    fix: "In Gin, everything after c.Next() runs after the handler. Authorization has to finish, and abort the chain, before it.",
+    fix: "In Gin, everything after c.Next() runs after the handler. Authorisation has to finish, and abort the chain, before it.",
     where: "Hauldrive",
   },
   {

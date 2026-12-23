@@ -1,9 +1,9 @@
 ---
 title: "I put permissions in the JWT, then took them out"
-description: "Permission claims bought me zero-I/O authorization for a year. Splitting one backend into five services is what finally made them indefensible."
+description: "Permission claims bought me zero-I/O authorisation for a year. Splitting one backend into five services is what finally made them indefensible."
 pubDate: "2026-05-26"
 updatedDate: "2026-09-14"
-tags: ["Backend", "Authentication", "Authorization", "JWT", "Security"]
+tags: ["Backend", "Authentication", "Authorisation", "JWT", "Security"]
 topic: "Auth and multi-tenancy"
 featured: true
 ---
@@ -75,11 +75,11 @@ The backend became five services.
 
 Identity, platform, fleet, workshop and tacho, behind one gateway, each with its own database. Identity owns the account and issues every token. And the moment identity was the only thing minting tokens, the permission claim stopped being a cache of something identity knew, and became a claim identity was making about a domain it does not own.
 
-Fleet knows what a fleet manager may do. Workshop knows what a workshop foreman may do. Identity knows neither, and should not, because the second it does you have put every product's authorization model inside the one service that everything logs in through. Every permission change in any product becomes a deploy of identity.
+Fleet knows what a fleet manager may do. Workshop knows what a workshop foreman may do. Identity knows neither, and should not, because the second it does you have put every product's authorisation model inside the one service that everything logs in through. Every permission change in any product becomes a deploy of identity.
 
-There is a worse version of the problem, and it is the one that actually decided it. With one service, the staleness window was bounded by the refresh cycle because refresh and authorization were the same code path. With five, they are not. A token minted by identity gets presented to fleet, which has no idea whether the grants inside it still exist in fleet's own tables. The claim outlives its own revocation, and now nothing in the system is positioned to notice.
+There is a worse version of the problem, and it is the one that actually decided it. With one service, the staleness window was bounded by the refresh cycle because refresh and authorisation were the same code path. With five, they are not. A token minted by identity gets presented to fleet, which has no idea whether the grants inside it still exist in fleet's own tables. The claim outlives its own revocation, and now nothing in the system is positioned to notice.
 
-I tried to keep the pattern first. The obvious patch is a permissions version: put a `pv` counter in the token, bump it in Redis when roles change, have each service compare. It works. I had it running. But it means every service now depends on a shared Redis for authorization correctness, which is precisely the coupling the split was meant to remove, and you have two sources of truth that can drift. I deleted it after about a week.
+I tried to keep the pattern first. The obvious patch is a permissions version: put a `pv` counter in the token, bump it in Redis when roles change, have each service compare. It works. I had it running. But it means every service now depends on a shared Redis for authorisation correctness, which is precisely the coupling the split was meant to remove, and you have two sources of truth that can drift. I deleted it after about a week.
 
 ## Where it landed
 
@@ -89,7 +89,7 @@ Each service resolves permissions from its own tables, at request time, against 
 
 That is a database read in front of every endpoint. Exactly the thing the original design existed to avoid, and it turns out to cost very little, because it is one indexed read against the service's own database rather than the three-join traversal I was imagining when I wrote decision 14. I had been comparing against the wrong number for a year.
 
-The one piece I kept is ownership. That is not a role and never was, so it stays as a claim (`org_admin`, minted from `organization_members.is_owner`, which identity genuinely does own). An owner passes fleet's permission checks without holding any role at all. It is the exception that survived because it is the one fact about authorization that actually belongs to identity.
+The one piece I kept is ownership. That is not a role and never was, so it stays as a claim (`org_admin`, minted from `organization_members.is_owner`, which identity genuinely does own). An owner passes fleet's permission checks without holding any role at all. It is the exception that survived because it is the one fact about authorisation that actually belongs to identity.
 
 ## What I would still do
 

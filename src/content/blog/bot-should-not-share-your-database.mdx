@@ -17,7 +17,7 @@ The fix was not to remove the outbox. The outbox is the good part. The fix was t
 
 ## What the outbox is doing
 
-The product is an esports platform. Organizers run scrims and tournaments in a web app, and their players live in Discord and never leave it. So almost everything that happens in the database has to turn into a message in somebody's server: registration opened, slot list posted, room details revealed, results in review.
+The product is an esports platform. Organisers run scrims and tournaments in a web app, and their players live in Discord and never leave it. So almost everything that happens in the database has to turn into a message in somebody's server: registration opened, slot list posted, room details revealed, results in review.
 
 The naive version is to call the Discord API from the request handler. That fails in the two ways you would expect. If Discord is slow, your API is slow. If the transaction rolls back after the message goes out, you have announced a scrim that does not exist.
 
@@ -168,7 +168,7 @@ SET processed_at = NOW()
 WHERE id = ANY (@ids::bigint[]) AND processed_at IS NULL;
 ```
 
-`AND processed_at IS NULL` means a duplicate ack is a no-op rather than a rewrite of history. The timestamp then honestly answers "when was this first delivered", which is the question you ask at 11pm when an organizer says the announcement never appeared.
+`AND processed_at IS NULL` means a duplicate ack is a no-op rather than a rewrite of history. The timestamp then honestly answers "when was this first delivered", which is the question you ask at 11pm when an organiser says the announcement never appeared.
 
 Within a single connection there is a dedupe map, and its bound is the interesting part:
 

@@ -100,10 +100,12 @@ const shownIncidents = [...incidents]
                       )}
                     </span>
                   </h3>
-                  <p class="entry__meta">
-                    {[r.orgNote && `${r.orgNote[0].toUpperCase()}${r.orgNote.slice(1)}`, r.location, r.context]
-                      .filter(Boolean)
-                      .join(" · ")}
+                  <p class="entry__meta dots">
+                    <span>
+                      {[r.orgNote && `${r.orgNote[0].toUpperCase()}${r.orgNote.slice(1)}`, r.location, r.context]
+                        .filter(Boolean)
+                        .map((item) => <span class="dots__long">{item}</span>)}
+                    </span>
                   </p>
                   <p class="entry__text">
                     {r.summary ?? r.bullets[0]}
@@ -278,6 +280,7 @@ const shownIncidents = [...incidents]
   }
 
   .entry__meta {
+    --dot: 1em; /* proportional type: about the old " · " */
     margin-top: 0.15rem;
     font-size: 0.875rem;
     color: var(--muted);

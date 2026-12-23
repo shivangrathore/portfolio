@@ -5,8 +5,8 @@ description: "A scrim and tournament platform for the Indian BR scene: one compe
 pubDate: "2026-08-17"
 tags: ["Go", "PostgreSQL", "Next.js", "Discord", "Esports"]
 role: "Co-founder, engineering lead"
-team: "Built with one other developer"
-timeline: "Dec 2025 – present"
+team: "I build it with one other developer"
+timeline: "Since Dec 2025"
 stack:
   [
     "Go",
@@ -41,17 +41,17 @@ import liveView from "@/assets/work/finalist-live.webp";
 
 Indian BGMI and Free Fire scrims run on Discord, and everything around them runs
 on nothing. A slot list is a pinned message. Results are screenshots a captain
-DMs the organizer. The points table is a spreadsheet somebody retypes after
+DMs the organiser. The points table is a spreadsheet somebody retypes after
 every match, and the argument about whether row 14 got its kill points is
 settled by whoever shouts longest.
 
 The Western tournament platforms don't fit this. They're built around brackets: two teams, one match, a winner. A BR event is 16 to 25 teams in a lobby
 scored on placement plus kills, played several times, across groups that rotate
 between lobbies. They also assume the browser is where the community lives. Here
-it's Discord, and a tool that makes an organizer leave Discord to use it doesn't
+it's Discord, and a tool that makes an organiser leave Discord to use it doesn't
 get used.
 
-So: a platform where the organizer runs the event on the web, and the players
+So: a platform where the organiser runs the event on the web, and the players
 never have to leave the server they're already in.
 
 ## Shape of the system
@@ -62,7 +62,7 @@ is a first-class client rather than a webhook.
 <FinalistArch />
 
 The surfaces are split by *who you are*, not by feature: players get
-`play`, organizers get `app`, the public share pages are on the marketing
+`play`, organisers get `app`, the public share pages are on the marketing
 domain, and platform staff get their own console. They share a component
 library and a typed SDK generated against the API docs, so a status label reads
 the same in all four.
@@ -75,7 +75,7 @@ and migrations are forward-only and numbered: the schema is in production, so
 
 ## One interface, six competition formats
 
-The first real design decision. An organizer asked for "all the systems", which
+The first real design decision. An organiser asked for "all the systems", which
 could easily mean six code paths through the same service, each with its own
 bugs about advancement and tiebreaks.
 
@@ -142,7 +142,7 @@ faith without treating anyone as a cheat.
 
 Captains submit their placement and kills with a screenshot; a referee approves,
 edits or rejects, and the queue holds disputes rather than resolving them by
-whoever answered first. The organizer can also enter results directly, a lot of
+whoever answered first. The organiser can also enter results directly, a lot of
 events have a scorer watching the lobby.
 
 Two rules do most of the work:
@@ -193,7 +193,7 @@ instead of failing.
 India's Online Gaming Act 2025 draws a hard line around real-money gaming, and
 the cheapest way to stay on the right side of it is to not be near it.
 
-Prize pools and payouts are a **ledger**: an organizer records what they owe and
+Prize pools and payouts are a **ledger**: an organiser records what they owe and
 marks it paid with their own transfer reference. There's no wallet, no stored
 credits, no gateway, and no entry fees, the tournament schema doesn't have an
 entry-fee column at all, which is the sort of thing that's much easier to hold
@@ -217,8 +217,8 @@ repo next to the rules it follows, so future-me doesn't quietly re-add it.
   `pg_try_advisory_xact_lock`, so every API replica can run the same worker and
   exactly one does the work. Simpler than a job queue, and it self-heals after
   downtime, but it's tick-resolution, not to-the-second.
-- **Client-side tab filtering.** The organizer list pulls a page of events and
-  buckets them in the browser. Fine at an organizer's scale, and the wrong
+- **Client-side tab filtering.** The organiser list pulls a page of events and
+  buckets them in the browser. Fine at an organiser's scale, and the wrong
   answer the day someone has 400 events, that's a server-side filter I know I'll
   owe.
 
@@ -230,5 +230,5 @@ ledger, and the `/tournament` command group puts standings, matches, check-in an
 room details in Discord.
 
 Next: per-lobby Discord channels for tournaments (scrims already have them), and
-richer public event pages, the share link is what an organizer actually posts,
+richer public event pages, the share link is what an organiser actually posts,
 so it deserves to be the best-looking thing on the platform.

@@ -19,7 +19,7 @@ export const HOME_TITLE = `${NAME} · Backend and Full Stack Engineer`;
 
 /** Default meta description, roughly 155 characters. */
 export const DESCRIPTION =
-  "Backend-leaning full stack engineer in India. Go, PostgreSQL, gRPC and RabbitMQ behind TypeScript and Next.js. Open to full-time roles, remote or relocation.";
+  "I'm a backend-leaning full stack engineer in India: Go, PostgreSQL, gRPC, RabbitMQ, TypeScript and Next.js. Open to full-time roles, remote or relocation.";
 
 export const EMAIL = "hello@shivangrathore.com";
 export const GITHUB_URL = "https://github.com/shivangrathore";

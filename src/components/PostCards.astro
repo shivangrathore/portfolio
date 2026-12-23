@@ -13,10 +13,11 @@ const { posts } = Astro.props;
   {
     posts.map((post) => (
       <li class="post card card--link">
-        <p class="post__meta mono">
-          {post.data.topic && <span class="post__topic">{post.data.topic}</span>}
-          <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
-          <span>{minutesRead(post.body)}</span>
+        <p class="post__meta mono dots">
+          <span>
+            {post.data.topic && <span class="post__topic">{post.data.topic}</span>}
+            <span><time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time><span class="post__sep" aria-hidden="true">·</span>{minutesRead(post.body)}</span>
+          </span>
         </p>
         <h3>
           <a class="stretch" href={`/blog/${post.id}/`}>
@@ -52,17 +53,14 @@ const { posts } = Astro.props;
   }
 
   .post__meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.6rem;
     font-size: 0.75rem;
     color: var(--muted);
   }
 
-  .post__meta > * + *::before {
-    content: "·";
-    margin-right: 0.6rem;
+  .post__sep {
+    display: inline-block;
+    width: var(--dot);
+    text-align: center;
     color: var(--faint);
   }
 

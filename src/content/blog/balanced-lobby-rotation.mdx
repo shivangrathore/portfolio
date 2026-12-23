@@ -13,9 +13,9 @@ A battle royale match is not two teams and a winner. It is sixteen to twenty fiv
 
 That decision is not cosmetic. Placement points are relative to whoever else is in the room. A group that draws the two strongest groups twice is playing a harder tournament than a group that never does, on the same points table, for the same prize. The schedule is part of the competition format whether you designed it or not.
 
-The first version of this in my platform was `rand.Shuffle`. It took an afternoon to write and one event to discredit, because an organizer opened the standings, looked at the lobby assignments, and asked why one group had faced the eventual winners in three of four matches. There was no answer. That was the answer.
+The first version of this in my platform was `rand.Shuffle`. It took an afternoon to write and one event to discredit, because an organiser opened the standings, looked at the lobby assignments, and asked why one group had faced the eventual winners in three of four matches. There was no answer. That was the answer.
 
-## What the organizers actually run
+## What the organisers actually run
 
 The common Indian BGMI shape: 64 teams, four groups of 16, a 32 slot lobby. Two groups per lobby, two lobbies running in parallel, some number of matches per group across the day.
 
@@ -27,7 +27,7 @@ Round 2:  A+C   B+D
 Round 3:  A+D   B+C
 ```
 
-Three rounds, and by the end every group has met every other group exactly once. That is not something I invented, it is the standard rotation any organizer running this format will reach for on paper. My job was to generate it for any number of groups and any lobby size, and to never silently produce something less fair than what the organizer would have written by hand.
+Three rounds, and by the end every group has met every other group exactly once. That is not something I invented, it is the standard rotation any organiser running this format will reach for on paper. My job was to generate it for any number of groups and any lobby size, and to never silently produce something less fair than what the organiser would have written by hand.
 
 ## Stating the requirement properly
 
@@ -48,7 +48,7 @@ The signature that falls out:
 func RotationSchedule(groups, perLobby, matchesPerGroup int) ([][][]int, error)
 ```
 
-Three levels of nesting is a lot, and I tried flattening it twice. Both times the caller had to reconstruct the rounds to render the schedule, so the nesting stayed. Round is a real concept in the domain: it is what an organizer announces and what the room reveal is keyed to.
+Three levels of nesting is a lot, and I tried flattening it twice. Both times the caller had to reconstruct the rounds to render the schedule, so the nesting stayed. Round is a real concept in the domain: it is what an organiser announces and what the room reveal is keyed to.
 
 ## The circle method
 
@@ -81,7 +81,7 @@ func circlePairings(n int) [][][]int {
 
 Group 0 never moves. The other `n-1` groups sit on a circle and turn one position each round. Each round, group 0 pairs with whoever is at the top of the circle, and the remaining groups pair by folding the circle in half: first with last, second with second last, and so on.
 
-That fold is the line people get wrong, mine included, twice. `rotating[i]` pairs with `rotating[len-i]`, and the loop stops at `(len(rotating)-1)/2`. Off by one here does not crash. It produces a schedule where one group appears twice in a round and another not at all, which surfaces as a confused organizer on event day rather than as a test failure, unless you wrote the test in the next section.
+That fold is the line people get wrong, mine included, twice. `rotating[i]` pairs with `rotating[len-i]`, and the loop stops at `(len(rotating)-1)/2`. Off by one here does not crash. It produces a schedule where one group appears twice in a round and another not at all, which surfaces as a confused organiser on event day rather than as a test failure, unless you wrote the test in the next section.
 
 Then the whole thing gets cycled to fill however many matches the stage runs:
 
@@ -108,7 +108,7 @@ The alternative I would have written without knowing this is a constraint solver
 
 ## When a lobby holds more than two groups
 
-Three or more groups per lobby is a different problem. You are no longer covering the edges of a graph, you are covering triples or larger, and exact balance stops being available in general. Ask for it and you are into design theory and combinatorial searches for something the organizer will not notice.
+Three or more groups per lobby is a different problem. You are no longer covering the edges of a graph, you are covering triples or larger, and exact balance stops being available in general. Ask for it and you are into design theory and combinatorial searches for something the organiser will not notice.
 
 So I did the honest thing and shipped the approximation, with the limitation written where the next person will read it:
 
@@ -137,7 +137,7 @@ func rotatedChunks(n, perLobby int) [][][]int {
 
 Invariants one and two still hold exactly: every group appears once per round, and equally often overall. Invariant three holds approximately, and the doc comment says approximately rather than implying more. This case is rare in practice (two groups per lobby covers nearly every event I have seen), and shipping a documented approximation for the rare case beat blocking on the general one.
 
-The rule I would extract: when you cannot guarantee a property, degrade the property you named, not the ones you promised. Appearance counts stay exact because organizers count matches. Pairing distribution goes fuzzy because at four groups in a lobby nobody is tracking it.
+The rule I would extract: when you cannot guarantee a property, degrade the property you named, not the ones you promised. Appearance counts stay exact because organisers count matches. Pairing distribution goes fuzzy because at four groups in a lobby nobody is tracking it.
 
 ## The degenerate cases are most of the code
 
@@ -169,7 +169,7 @@ if groups%perLobby != 0 {
 
 Five groups into lobbies of two is not a hard scheduling problem, it is an impossible one. Something has to give: a bye, an uneven lobby, or a group playing twice. All three are decisions about the competition, and none of them belong to a scheduling function making a quiet choice at 2am while nobody watches.
 
-The organizer set this up in a form. The right time to tell them is while that form is open, in terms of the thing they configured, not after 64 teams have registered. The error wraps a domain sentinel so the HTTP layer turns it into a 422 with a message about groups and lobbies, and never a 500.
+The organiser set this up in a form. The right time to tell them is while that form is open, in terms of the thing they configured, not after 64 teams have registered. The error wraps a domain sentinel so the HTTP layer turns it into a 422 with a message about groups and lobbies, and never a 500.
 
 This is the same instinct as refusing to insert a row that violates a constraint. A schedule with a silent bye is corrupt data that happens to be shaped like a schedule.
 
@@ -230,4 +230,4 @@ func TestRotationPairsEveryGroupOnce(t *testing.T) { ... }
 
 Splitting these two tests is the part I would defend hardest in review. One asserts what every configuration must satisfy, the other asserts the stronger thing only the exact case gives you. Merging them either weakens the guarantee on the case that has one, or fails the case that honestly cannot meet it. Tests are where you write down which promises are which.
 
-The fairness question that started all this ("why did we face them three times") now has an answer that fits in a sentence, and it is the same answer for every event: because over the pattern, everybody faces everybody the same number of times. An organizer can verify that on the schedule page without trusting me. That is worth considerably more than a shuffle that was, on average, fine.
+The fairness question that started all this ("why did we face them three times") now has an answer that fits in a sentence, and it is the same answer for every event: because over the pattern, everybody faces everybody the same number of times. An organiser can verify that on the schedule page without trusting me. That is worth considerably more than a shuffle that was, on average, fine.

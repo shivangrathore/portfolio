@@ -308,6 +308,45 @@ button {
   letter-spacing: 0;
 }
 
+/* Short items with a dot between them: "Co-founder · 2025 – present".
+   Markup: <p class="dots"><span><span>a</span><span>b</span></span></p>.
+   Every item carries a dot in front, and the row is pulled left by one dot's
+   width inside a clipping box, so a line that wraps never starts or ends with
+   a dot, and no item breaks in the middle. Keep the items short. */
+.dots {
+  --dot: 2.2em;
+  overflow: hidden;
+}
+
+.dots > span {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 0.3em;
+  margin-left: calc(-1 * var(--dot));
+}
+
+.dots > span > * {
+  padding-left: var(--dot);
+  white-space: nowrap;
+}
+
+/* For an item too long to keep on one line: it moves to a line of its own
+   (its dot clipped like any other) and wraps there. */
+.dots > span > .dots__long {
+  white-space: normal;
+}
+
+/* The dot hangs in the item's left padding, so every line of an item that
+   wraps starts in the same place. */
+.dots > span > *::before {
+  content: "·";
+  display: inline-block;
+  width: var(--dot);
+  margin-left: calc(-1 * var(--dot));
+  text-align: center;
+  color: var(--faint);
+}
+
 .muted {
   color: var(--muted);
 }

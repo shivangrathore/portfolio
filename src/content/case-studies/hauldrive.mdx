@@ -1,12 +1,12 @@
 ---
 title: "Hauldrive: one backend into five services"
 name: "Hauldrive"
-description: "Splitting a fleet compliance platform into services without breaking a single client, and reversing an authorization decision that had been right for a year."
+description: "Splitting a fleet compliance platform into services without breaking a single client, and reversing an authorisation decision that had been right for a year."
 pubDate: "2026-09-14"
 tags: ["Go", "gRPC", "PostgreSQL", "Architecture", "Multi-tenancy"]
 role: "Full Stack Engineer (Contract)"
-team: "Leads backend engineering in a team of four"
-timeline: "Jul 2025 – present"
+team: "I lead backend engineering in a team of four"
+timeline: "Since Jul 2025"
 stack:
   [
     "Go",
@@ -21,8 +21,8 @@ stack:
   ]
 demo: "https://hauldrive.com"
 highlights:
-  - "Split one Go backend into five services behind a Traefik gateway, and cut over in production without a single client changing"
-  - "Took permissions out of the JWT once identity became the only service minting tokens"
+  - "I led the split of one Go backend into five services behind a Traefik gateway, and no client had to change at cutover"
+  - "I took permissions out of the JWT once identity became the only service minting tokens"
   - "A transactional outbox, an idempotent inbox and a nightly reconcile in place of foreign keys across databases"
   - "Billing on Stripe primitives: an activity ledger, immutable cycles and proration the product controls"
 related:
@@ -134,7 +134,7 @@ hardest in a review.
 ## The decision I reversed
 
 In a single service with one database, putting the permission list in the access
-token is a good trade. Authorization costs a signature check and an array scan
+token is a good trade. Authorisation costs a signature check and an array scan
 instead of three joins on every request, and the staleness window is bounded by
 the token lifetime, which you control. Rebuild the claim on every refresh and a
 permission change takes effect within fifteen minutes with no logout and no
@@ -144,14 +144,14 @@ situation.
 It stopped being defensible the moment identity was the only thing minting
 tokens.
 
-Once authorization lives in a claim, identity is asserting something about a
+Once authorisation lives in a claim, identity is asserting something about a
 domain it does not own. Fleet knows what a fleet manager may do. Workshop knows
 what a workshop foreman may do. Identity knows neither, and should not, because
 the second it does, every permission change in any product becomes a deploy of
 the one service everything logs in through.
 
 There is a worse version. With one service, the staleness window was bounded
-because refresh and authorization were the same code path. With five they are
+because refresh and authorisation were the same code path. With five they are
 not. A token minted by identity gets presented to fleet, which has no idea
 whether the grants inside it still exist in fleet's own tables. The claim
 outlives its own revocation and nothing is positioned to notice.
@@ -159,7 +159,7 @@ outlives its own revocation and nothing is positioned to notice.
 I tried to save the pattern first. Put a permissions version in the token, bump
 a counter in Redis when roles change, have each service compare. It works. I had
 it running for about a week. Then I deleted it, because it makes every service
-depend on a shared Redis for authorization correctness, which is exactly the
+depend on a shared Redis for authorisation correctness, which is exactly the
 coupling the split existed to remove, and it leaves two sources of truth that can
 drift.
 
@@ -177,7 +177,7 @@ the wrong number for a year.
 One claim survived. Ownership is `organization_members.is_owner`, identity's
 column, minted as an `org_admin` claim. An owner passes fleet's permission checks
 without holding any role. It is the exception because it is the one fact about
-authorization that genuinely belongs to identity.
+authorisation that genuinely belongs to identity.
 
 ## Consistency without foreign keys
 

@@ -157,7 +157,7 @@ func (s *Lifecycle) Run(ctx context.Context) {
 
 Two things about it.
 
-The immediate tick before the loop. A deploy restarts every replica. Without that first call, everything due during the restart waits a full interval, so your worst case lateness is deploy time plus the interval rather than just the interval. It is one line and it is the difference between a smooth deploy during an event and a confused organizer.
+The immediate tick before the loop. A deploy restarts every replica. Without that first call, everything due during the restart waits a full interval, so your worst case lateness is deploy time plus the interval rather than just the interval. It is one line and it is the difference between a smooth deploy during an event and a confused organiser.
 
 The interval is the lateness bound, and it is a product decision. Registration opening 90 seconds late is invisible. A match starting 90 seconds late is not. The interval is short enough that the largest tolerable lateness is smaller than what a person would notice, and no shorter, because every tick is a query on every replica forever.
 

@@ -7,6 +7,10 @@
  * One exception: Finalist's second bullet says the same thing two ways in the
  * two variants, so this file keeps only the full stack wording.
  *
+ * The bullets are reworded into the first person ("I built…"), at Shivang's
+ * request on 2026-12-23, so the site reads in Shivang's own voice. The facts,
+ * numbers and titles must still match the resume exactly.
+ *
  * The rule that overrides everything else: never write a number or a title
  * here that is not on the resume. Recruiters read the PDF, then this site,
  * then LinkedIn, and a mismatch costs more than a smaller number would.
@@ -45,18 +49,18 @@ export const experience: Role[] = [
     end: "Present",
     location: "Remote",
     summary:
-      "Lead backend engineering for a 4-engineer team: the Go services, billing, auth and the UK government integrations, plus the fleet, admin and workshop apps.",
+      "I lead backend engineering in a team of four: the Go services, billing, auth and the UK government integrations. I also built the fleet, admin and workshop apps.",
     bullets: [
-      "Lead backend engineering for a 4-engineer team, including code review",
-      "Built the Go monolith, then led its split into 5 gRPC microservices with a transactional outbox",
-      "Ran the Oct 2026 production cutover; now serves 4 UK fleet operators, 100 drivers, 120+ vehicles",
-      "Made RabbitMQ publishers and consumers self-healing, with reconnect and backoff",
-      "Built the fleet, admin and workshop apps in Next.js and TanStack Query",
-      "Shipped Stripe subscription billing and dunning",
-      "Built multi-tenant RBAC with JWT, TOTP and WebAuthn passkeys",
-      "Integrated the DVLA and MOT government APIs through a rate-limited async queue",
-      "Implemented EU driving-hours rules for the tachograph product",
-      "Ship with unit tests and CI/CD",
+      "I lead backend engineering for a 4-engineer team, including code review",
+      "I built the Go monolith, then led its split into 5 gRPC microservices with a transactional outbox",
+      "I ran the Oct 2026 production cutover; it now serves 4 UK fleet operators, 100 drivers and 120+ vehicles",
+      "I made the RabbitMQ publishers and consumers self-healing, with reconnect and backoff",
+      "I built the fleet, admin and workshop apps in Next.js and TanStack Query",
+      "I shipped Stripe subscription billing and dunning",
+      "I built multi-tenant RBAC with JWT, TOTP and WebAuthn passkeys",
+      "I integrated the DVLA and MOT government APIs through a rate-limited async queue",
+      "I implemented the EU driving-hours rules for the tachograph product",
+      "I ship with unit tests and CI/CD",
     ],
     homeBullets: 5,
     stack: [
@@ -78,10 +82,12 @@ export const experience: Role[] = [
     start: "Aug 2024",
     end: "Jun 2025",
     location: "Remote",
+    summary:
+      "I created ChaiLang, a programming language with Hindi keywords, and built a code runner that sandboxes each job in Docker.",
     bullets: [
-      "Created ChaiLang, a programming language with Hindi keywords: lexer, parser and interpreter in Go",
-      "Built an online code runner that queues jobs in Redis and runs each in a Docker sandbox",
-      "Built a multiplayer Monopoly prototype in Godot, with a FastAPI lobby that starts a game server per match",
+      "I created ChaiLang, a programming language with Hindi keywords: lexer, parser and interpreter in Go",
+      "I built an online code runner that queues jobs in Redis and runs each in a Docker sandbox",
+      "I built a multiplayer Monopoly prototype in Godot, with a FastAPI lobby that starts a game server per match",
     ],
     stack: ["Go", "TypeScript", "Express.js", "Redis", "Docker", "Godot"],
   },
@@ -109,9 +115,9 @@ export const projects: Project[] = [
     period: "2025 – Present",
     summary: "Scrim and tournament platform for Indian esports communities",
     bullets: [
-      "Esports scrim and tournament platform: 135 scrims and 40 tournaments run for 1,300+ teams",
-      "Lead engineering with one other developer: a Go API, four Next.js apps and a Python Discord bot",
-      "Discord bot fed by server-sent events from a backend outbox",
+      "135 scrims and 40 tournaments have run on it, for 1,300+ teams",
+      "I lead engineering with one other developer: a Go API, four Next.js apps and a Python Discord bot",
+      "Its Discord bot is fed by server-sent events from a backend outbox",
     ],
     stack: ["Go", "PostgreSQL", "Redis", "Python", "Next.js", "TypeScript"],
     caseStudy: "finalist",
@@ -124,8 +130,8 @@ export const projects: Project[] = [
     period: "2020 – 2022",
     summary: "Pokémon collection game on Discord",
     bullets: [
-      "Sole developer until the 2022 handover: game logic, sharding and a Rust image-processing module",
-      "Now runs in 130K+ Discord servers under its current owner",
+      "I was its sole developer until the 2022 handover: game logic, sharding and a Rust image-processing module",
+      "It now runs in 130K+ Discord servers under its current owner",
     ],
     stack: ["Python", "discord.py", "MongoDB", "Redis", "Rust"],
   },

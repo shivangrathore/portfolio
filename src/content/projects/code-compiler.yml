@@ -1,6 +1,6 @@
 title: "Code Compiler"
 description: "A self-hosted code runner. An Express API queues each run in Redis, a worker executes it in a per-language Docker image, and the browser polls for the result."
-year: "2024"
+year: "2025"
 language: "TypeScript"
 technologies:
   - TypeScript
@@ -10,7 +10,7 @@ technologies:
   - Next.js
   - Turborepo
 highlights:
-  - "Runs C, Java, Node and Python, each capped at 128 MB of memory, half a CPU and 10 seconds"
+  - "It runs C, Java, Node and Python, each capped at 128 MB of memory, half a CPU and 10 seconds"
   - "Job state lives in Redis, so the API stays stateless and a run can be stopped or polled from anywhere"
 github: "https://github.com/shivangrathore/code-compiler"
 order: 10

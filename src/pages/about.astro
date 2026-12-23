@@ -67,7 +67,7 @@ const principles = [
 
 <Base
   title="About"
-  description="Backend-leaning full stack engineer in India. I lead backend engineering on a UK fleet-compliance platform and co-founded Finalist. Open to full-time roles."
+  description="I'm a backend-leaning full stack engineer in India. I lead backend engineering on a UK fleet-compliance platform and co-founded Finalist."
   schema={[
     breadcrumbs([{ name: "About", path: "/about/" }]),
     {
@@ -87,7 +87,7 @@ const principles = [
           <p class="lead">
             I'm a software engineer in India, building software since 2019. My strongest ground is
             backend work in Go and PostgreSQL: service boundaries, messaging, billing and
-            authorization. I also build the TypeScript and Next.js apps on top, so I can take a
+            authorisation. I also build the TypeScript and Next.js apps on top, so I can take a
             feature from the schema to the screen.
           </p>
           <p>
@@ -231,10 +231,11 @@ const principles = [
         {
           projects.map((p) => (
             <article class="project card">
-              <p class="project__meta mono">
-                <span>{p.role}</span>
-                <span aria-hidden="true">·</span>
-                <span>{p.period}</span>
+              <p class="project__meta mono dots">
+                <span>
+                  <span>{p.role}</span>
+                  <span>{p.period}</span>
+                </span>
               </p>
               <h3>{p.name}</h3>
               <p class="project__sum">{p.summary}</p>
@@ -564,9 +565,6 @@ const principles = [
   }
 
   .project__meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
     font-size: 0.75rem;
     color: var(--muted);
   }

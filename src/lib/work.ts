@@ -7,7 +7,7 @@
  * - Hauldrive: hauldrive.com/tour, the fleet app's office dashboard (one of
  *   the three Next.js apps on the resume). Not the driver app, which is not
  *   mine to claim.
- * - Finalist: finalist.live, the organizer's Today screen.
+ * - Finalist: finalist.live, the organiser's Today screen.
  */
 import type { ImageMetadata } from "astro";
 import hauldriveDashboard from "@/assets/work/hauldrive-dashboard.webp";
@@ -68,7 +68,7 @@ export const features: Feature[] = [
     stack: ["Go", "PostgreSQL", "Redis", "Python", "Next.js", "TypeScript"],
     image: finalistToday,
     alt: "Finalist Manage's Today screen showing events today, teams this week, fill rate, a live scrim, missing results and what is up next, with sample data",
-    caption: "Finalist Manage, the organizer's Today screen, sample data",
+    caption: "Finalist Manage, the organiser's Today screen, sample data",
     tone: "lime",
     caseStudy: "/work/finalist/",
   },
