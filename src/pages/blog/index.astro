@@ -1,68 +1,186 @@
 ---
-import { getCollection } from "astro:content";
 import Base from "@/layouts/Base.astro";
-import PageHeader from "@/components/PageHeader.astro";
-import PostRow from "@/components/PostRow.astro";
-import Cta from "@/components/Cta.astro";
-import { abs, breadcrumbs } from "@/lib/schema";
+import Icon from "@/components/Icon.astro";
+import PageHead from "@/components/PageHead.astro";
+import PostCards from "@/components/PostCards.astro";
+import PostList from "@/components/PostList.astro";
+import { getPosts } from "@/lib/content";
+import { TOPICS } from "@/lib/topics";
+import { breadcrumbs } from "@/lib/schema";
 
-const isDev = import.meta.env.DEV;
-let posts = (await getCollection("blog")).sort(
-  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-);
-if (!isDev) posts = posts.filter((p) => !p.data.draft);
+const posts = await getPosts();
+const live = posts.filter((p) => !p.data.draft);
+const featured = posts.filter((p) => p.data.featured).slice(0, 4);
 
-const schema = [
-  breadcrumbs([{ name: "Blog", path: "/blog" }]),
-  {
-    "@type": "Blog",
-    "@id": `${abs("/blog/")}#blog`,
-    name: "Blog",
-    description:
-      "Thoughts on web development, system programming, Linux, Go, and Rust.",
-    url: abs("/blog/"),
-    blogPost: posts.map((post) => ({
-      "@type": "BlogPosting",
-      "@id": `${abs(`/blog/${post.id}/`)}#article`,
-      headline: post.data.title,
-      description: post.data.description,
-      url: abs(`/blog/${post.id}/`),
-      datePublished: post.data.pubDate.toISOString(),
-    })),
-  },
-];
+const groups = [
+  ...TOPICS.map((topic) => ({
+    topic,
+    posts: posts.filter((p) => p.data.topic === topic),
+  })),
+  { topic: "Other", posts: posts.filter((p) => !p.data.topic) },
+].filter((g) => g.posts.length > 0);
+
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 ---
 
 <Base
-  title="Blog"
-  description="Write-ups from things that actually shipped: multi-tenancy, billing, Postgres data modelling and LLM pipelines, with the decisions and the reversals."
-  schema={schema}
+  title="Writing"
+  description="Notes from building production backends in Go and PostgreSQL: auth, multi-tenancy, data modelling and billing. Most of them start with something that broke."
+  schema={[breadcrumbs([{ name: "Writing", path: "/blog/" }])]}
 >
-  <PageHeader
-    label="Blog"
-    title="Notes on backends that have to hold up"
-    lede="Auth, permissions, multi-tenancy and systems work, written from things that shipped rather than things I read about."
-  />
+  <PageHead
+    title="Notes from building production backends"
+    lead="Most of them start with something that broke, or a decision I later had to reverse."
+  >
+    <div class="tools">
+      <nav class="jump" aria-label="Topics">
+        <ul role="list">
+          {
+            groups.map((g) => (
+              <li>
+                <a href={`#${slug(g.topic)}`}>
+                  {g.topic}
+                  <span class="mono">{g.posts.length}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+      <p class="count mono">
+        <span>{live.length} posts</span>
+        <a href="/rss.xml">
+          <Icon name="rss" />
+          RSS
+        </a>
+      </p>
+    </div>
+  </PageHead>
 
-  <div class="shell py-14 md:py-16">
-    {
-      posts.length === 0 ? (
-        <p class="text-muted">No posts yet. Check back soon.</p>
-      ) : (
-        <div class="border-b border-line">
-          {posts.map((post) => (
-            <PostRow
-              href={`/blog/${post.id}/`}
-              title={post.data.title}
-              description={post.data.description}
-              pubDate={post.data.pubDate}
-              tags={post.data.tags}
-            />
-          ))}
-        </div>
-      )
-    }
-  </div>
+  <section class="section start" aria-labelledby="start-title">
+    <div class="wrap">
+      <header class="section-head">
+        <h2 class="h2" id="start-title">Start here</h2>
+        <p class="lead">The ones I'd send first.</p>
+      </header>
+      <PostCards posts={featured} />
+    </div>
+  </section>
 
-  <Cta />
+  <section class="section section--alt" aria-label="All posts by topic">
+    <div class="wrap topics">
+      {
+        groups.map((g) => (
+          <section class="topic" id={slug(g.topic)} aria-labelledby={`${slug(g.topic)}-title`}>
+            <header class="topic__head">
+              <h2 id={`${slug(g.topic)}-title`}>{g.topic}</h2>
+              <p class="mono">{`${g.posts.length} ${g.posts.length === 1 ? "post" : "posts"}`}</p>
+            </header>
+            <PostList posts={g.posts} />
+          </section>
+        ))
+      }
+    </div>
+  </section>
 </Base>
+
+<style>
+  .tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    margin-top: 2rem;
+  }
+
+  .jump ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .jump a {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--line-2);
+    text-underline-offset: 0.25em;
+  }
+
+  .jump a:hover {
+    color: var(--accent-text);
+    text-decoration-color: currentColor;
+  }
+
+  .jump .mono {
+    font-size: 0.75rem;
+    color: var(--faint);
+  }
+
+  .count {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    font-size: 0.8125rem;
+    color: var(--muted);
+  }
+
+  .count a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  .count a:hover {
+    color: var(--ink);
+  }
+
+  .count :global(svg) {
+    width: 0.95rem;
+    height: 0.95rem;
+  }
+
+  .topics {
+    display: grid;
+    gap: clamp(3rem, 2rem + 3vw, 4.5rem);
+  }
+
+  .topic {
+    display: grid;
+    gap: 1rem;
+  }
+
+  @media (min-width: 64rem) {
+    .topic {
+      grid-template-columns: 16rem minmax(0, 1fr);
+      gap: 3rem;
+    }
+
+    .topic__head {
+      position: sticky;
+      top: calc(var(--header-h) + 1.5rem);
+      align-self: start;
+    }
+  }
+
+  .topic__head h2 {
+    font-size: 1.375rem;
+    letter-spacing: -0.025em;
+  }
+
+  .topic__head .mono {
+    margin-top: 0.25rem;
+    font-size: 0.75rem;
+    color: var(--faint);
+  }
+</style>

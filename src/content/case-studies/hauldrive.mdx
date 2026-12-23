@@ -1,10 +1,12 @@
 ---
 title: "Hauldrive: one backend into five services"
+name: "Hauldrive"
 description: "Splitting a fleet compliance platform into services without breaking a single client, and reversing an authorization decision that had been right for a year."
 pubDate: "2026-09-14"
 tags: ["Go", "gRPC", "PostgreSQL", "Architecture", "Multi-tenancy"]
-role: "Backend lead, contract"
-timeline: "Jul 2025, present"
+role: "Full Stack Engineer (Contract)"
+team: "Leads backend engineering in a team of four"
+timeline: "Jul 2025 – present"
 stack:
   [
     "Go",
@@ -18,9 +20,26 @@ stack:
     "Stripe",
   ]
 demo: "https://hauldrive.com"
-project: "hauldrive"
+highlights:
+  - "Split one Go backend into five services behind a Traefik gateway, and cut over in production without a single client changing"
+  - "Took permissions out of the JWT once identity became the only service minting tokens"
+  - "A transactional outbox, an idempotent inbox and a nightly reconcile in place of foreign keys across databases"
+  - "Billing on Stripe primitives: an activity ledger, immutable cycles and proration the product controls"
+related:
+  - "permissions-inside-jwt"
+  - "one-postgres-four-schemas"
+  - "billing-without-stripe-subscriptions"
+  - "timezone-bug-that-skipped-invoices"
+  - "flag-dont-block"
+  - "deleting-the-wrapper-entity"
+order: 2
 draft: false
 ---
+
+import HauldriveArch from "@/components/diagrams/HauldriveArch.astro";
+import Screen from "@/components/Screen.astro";
+import licenceCheck from "@/assets/work/hauldrive-licence-check.webp";
+import infringement from "@/assets/work/hauldrive-infringement.webp";
 
 Decision 14 in the log says permissions live in the access token. Decision 38,
 written about ten months later, says they do not. Both were right when they were
@@ -40,6 +59,12 @@ centres, walkaround checks, defects, work orders, maintenance templates,
 incidents, insurance, driver training, toolbox talks and holidays, and it has to
 be able to answer "prove it" for any of them, for any date, months later.
 
+<Screen
+  src={licenceCheck}
+  alt="A driver's licence checks in Hauldrive: an active D906 consent, the latest DVLA check, licence status valid, three penalty points, CPC and tachograph card both valid, and a manual check button showing 1 of 4 used this month"
+  caption="A driver's DVLA licence checks, demo data. The checks run through a rate-limited async queue with a monthly quota per driver, and the D906 consent form is generated server-side."
+/>
+
 I joined to build the backend and have led every generation of it, with a team
 of four: the original Go service, the domain-separated rewrite, and the current
 split into five services. As of November 2026 it is live with four operators,
@@ -47,7 +72,7 @@ split into five services. As of November 2026 it is live with four operators,
 
 ## The shape now
 
-Five services behind one gateway, plus one that users never reach:
+Five services: four behind one gateway, and one that users never reach.
 
 - **identity** owns the account and nothing else. Organisations, users, members,
   sessions, staff accounts, product entitlement, terms acceptance. It issues
@@ -58,12 +83,21 @@ Five services behind one gateway, plus one that users never reach:
 - **fleet** is the original product, relocated wholesale.
 - **workshop** is the second product, sold to the garages those fleets already
   book into.
-- **tacho** handles tachograph data.
 - **documents** is an internal file service with no gateway route at all,
   reachable only from inside the platform.
 
+The tachograph product came later and shares the same identity and billing.
+
+<HauldriveArch />
+
 That is 600+ endpoints and 192 migrations across the service databases, in a Go
 workspace with one shared module for the pieces everything needs.
+
+<Screen
+  src={infringement}
+  alt="An infringement case in Hauldrive Tachograph for insufficient daily rest, showing the recorded rest against the limit, the driver's signed acknowledgement and the manager's actions"
+  caption="Hauldrive Tachograph, demo data: an insufficient-rest case under EU Regulation 561/2006, with the driver's sign-off and the manager's review. I implemented the driving limits and this sign-off flow."
+/>
 
 ## Not breaking the clients
 

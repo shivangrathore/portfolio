@@ -1,56 +1,75 @@
 ---
 import Base from "@/layouts/Base.astro";
-import PageHeader from "@/components/PageHeader.astro";
-import Section from "@/components/Section.astro";
+import Icon from "@/components/Icon.astro";
 import Portrait from "@/components/Portrait.astro";
-import Timeline from "@/components/Timeline.astro";
-import Button from "@/components/Button.astro";
-import Cta from "@/components/Cta.astro";
-import Icon from "@/components/icons/Icon.astro";
-import { experience } from "@/lib/experience";
-import { MAIL_ADDRESS, RESUME_URL } from "@/lib/constants";
+import RoleEntry from "@/components/RoleEntry.astro";
+import IncidentCards from "@/components/IncidentCards.astro";
+import ContactCard from "@/components/ContactCard.astro";
+import {
+  NAME,
+  ROLE,
+  EMAIL,
+  GITHUB_URL,
+  LINKEDIN_URL,
+  RESUME_URL,
+  RESUME_BACKEND_URL,
+  LOCATION,
+  NOTICE,
+  NOTICE_PERIOD,
+} from "@/lib/site";
+import { experience, projects, skills, education } from "@/lib/resume";
+import { incidents } from "@/lib/incidents";
+import { getPosts } from "@/lib/content";
+import { TOPICS } from "@/lib/topics";
 import { abs, breadcrumbs } from "@/lib/schema";
 
-// Kept in step with the resume's skills section: only what shows up in shipped
-// work and holds up in an interview. A recruiter reads both.
-const skills: { group: string; items: string[] }[] = [
-  { group: "Languages", items: ["TypeScript", "JavaScript", "Go", "Python", "SQL"] },
-  { group: "Frontend", items: ["React", "Next.js", "TanStack Query", "Tailwind CSS", "PWAs", "i18n"] },
-  { group: "Backend", items: ["Node.js", "Express", "Gin", "gRPC", "Protocol Buffers", "WebSockets"] },
-  { group: "Data", items: ["PostgreSQL", "Redis", "RabbitMQ", "MongoDB"] },
-  {
-    group: "Infra",
-    items: ["Docker", "Docker Compose", "Coolify", "Linux", "GitHub Actions", "AWS S3", "Turborepo", "Vercel"],
-  },
-  {
-    group: "Integrations",
-    items: [
-      "Stripe",
-      "WebAuthn (passkeys)",
-      "Firebase Cloud Messaging",
-      "Gotenberg",
-      "OpenAI",
-      "Twilio",
-      "Google OAuth",
-      "discord.py",
-    ],
-  },
-  { group: "Tools", items: ["sqlc", "pgx", "Zod"] },
-];
+/*
+  Each principle points at the place it came from. A list of values with no
+  evidence is the part of an about page every reader skips.
+*/
+const postCount = (await getPosts()).filter((p) => !p.data.draft).length;
+const topicList = TOPICS.map((t) => t.toLowerCase());
+const topicText = `${topicList.slice(0, -1).join(", ")} and ${topicList.at(-1)}`;
 
-const education = {
-  school: "LNCT University, Bhopal",
-  degree: "Bachelor of Computer Applications (BCA)",
-  period: "2021 - 2024",
-  location: "Bhopal, Madhya Pradesh, India",
-};
+const principles = [
+  {
+    title: "Write the decision down, including the reversals",
+    body: "Hauldrive has a decision log past 150 entries. Decision 14 put permissions in the access token; decision 38 took them out. The useful part is the reasoning, so I can tell when it stops being true.",
+    href: "/blog/permissions-inside-jwt/",
+    link: "I put permissions in the JWT, then took them out",
+  },
+  {
+    title: "Store facts, derive the rest",
+    body: "A status that depends on today's date is wrong the day after it is written. I store the dates and compute the status, and where a column should never hold a value, the schema has no column for it.",
+    href: "/blog/never-persist-a-computed-status/",
+    link: "Never persist a computed status",
+  },
+  {
+    title: "Test the way production runs",
+    body: "A billing bug passed its tests because both sides of the comparison were built by the same helper. The regression test now mixes timezones the way production does.",
+    href: "/blog/timezone-bug-that-skipped-invoices/",
+    link: "The timezone bug that skipped a month of invoices",
+  },
+  {
+    title: "Treat tenant isolation as an audit",
+    body: "Fixing three leaky endpoints took an afternoon. Making sure there is never a fourth meant checking every route, and one isolation test that runs against all of them.",
+    href: "/blog/tenant-isolation-is-an-audit/",
+    link: "Tenant isolation is an audit",
+  },
+  {
+    title: "Let the model annotate, and a person decide",
+    body: "Where an LLM touches money, it extracts and flags. It does not approve, reject or block anything on its own.",
+    href: "/blog/flag-dont-block/",
+    link: "Flag, don't block",
+  },
+];
 ---
 
 <Base
   title="About"
-  description="Full stack engineer in India, building software since 2019: TypeScript and React, Go, Python and PostgreSQL. Contract engineer on a UK fleet-compliance platform and founder of Finalist."
+  description="Backend-leaning full stack engineer in India. I lead backend engineering on a UK fleet-compliance platform and co-founded Finalist. Open to full-time roles."
   schema={[
-    breadcrumbs([{ name: "About", path: "/about" }]),
+    breadcrumbs([{ name: "About", path: "/about/" }]),
     {
       "@type": "ProfilePage",
       "@id": `${abs("/about/")}#profile`,
@@ -60,113 +79,618 @@ const education = {
     },
   ]}
 >
-  <PageHeader
-    label="About"
-    title="Full stack engineer, building since 2019"
-    lede="TypeScript and React on the front, Go, Python and PostgreSQL behind it. A UK fleet-compliance platform by day, and an esports platform I founded on the side."
-  >
-    <!-- Reads from src/assets/portrait.*; the header closes up if it is removed. -->
-    <Portrait
-      slot="aside"
-      class="aspect-3/4 w-full max-w-sm lg:mt-2 lg:max-w-none"
-      sizes="(min-width: 1024px) 22rem, 24rem"
-    />
-  </PageHeader>
+  <header class="head">
+    <div class="wrap head__grid">
+      <div class="head__text">
+        <h1 class="head__title">Hi, I'm Shivang.</h1>
+        <div class="bio">
+          <p class="lead">
+            I'm a software engineer in India, building software since 2019. My strongest ground is
+            backend work in Go and PostgreSQL: service boundaries, messaging, billing and
+            authorization. I also build the TypeScript and Next.js apps on top, so I can take a
+            feature from the schema to the screen.
+          </p>
+          <p>
+            I started with a Discord bot: a Pokémon collection game I co-created and was the only
+            developer of until handing it over in 2022, sharding included. It now runs in 130,000+
+            servers under its current owner. Most of what I know about running software for other
+            people started there.
+          </p>
+          <p>
+            Since July 2025 I have been on contract at Hauldrive, a UK fleet-compliance platform. I
+            lead backend engineering for a team of four: I built the original Go monolith, split it
+            into five gRPC services, and ran the production cutover in October 2026. I also built
+            its fleet, admin and workshop apps in Next.js.
+          </p>
+          <p>
+            On the side I co-founded Finalist, a scrim and tournament platform for BGMI and Free
+            Fire communities, and lead its engineering with one other developer. It has run 135
+            scrims and 40 tournaments for 1,300+ teams.
+          </p>
+          <p>
+            I'm looking for a full-time role, backend or full stack. I'm open to remote work and to
+            relocating, and I can start after {NOTICE}.
+          </p>
+        </div>
+        <div class="cta">
+          <a class="btn btn--primary btn--lg" href={RESUME_URL} target="_blank" rel="noopener">
+            Download resume
+            <Icon name="download" />
+          </a>
+          <a class="btn btn--secondary btn--lg" href={`mailto:${EMAIL}`}>
+            <Icon name="mail" />
+            Email me
+          </a>
+        </div>
+      </div>
 
-  <Section standfirst="Who you would work with" title="Background" seamless>
-    <div class="prose">
-      <p>
-        I'm a full stack engineer, and I have been building software since
-        2019. My strongest ground is <strong>TypeScript</strong> and
-        <strong>React/Next.js</strong>; behind it I work in <strong>Go</strong>,
-        <strong>Python</strong> and <strong>PostgreSQL</strong>, with
-        <strong>Node.js</strong> and Express where they suit the job better.
-      </p>
-      <p>
-        I started with a Discord bot: a Pokémon collection game I co-created and
-        was the only developer of until handing it over in 2022, sharding
-        included. It now runs in 130,000+ servers under its current owner. Most
-        of what I know about software that real people lean on started there.
-      </p>
-      <p>
-        Right now I'm on contract at <strong>Hauldrive</strong>, a UK
-        fleet-compliance platform, where I led backend design for a team of four
-        and took the split from one Go backend into five services to production
-        in October 2026. On the side I founded <strong>Finalist</strong>, a scrim
-        and tournament platform for BGMI and Free Fire communities.
-      </p>
-      <p>
-        I'm looking for a full-time remote role, full stack or backend, on a
-        team that ships to real users.
-      </p>
+      <aside class="profile card" aria-label="Quick facts">
+        <Portrait
+          class="profile__photo"
+          width={560}
+          sizes="(min-width: 64rem) 22rem, (min-width: 40rem) 24rem, 90vw"
+          loading="eager"
+        />
+        <div class="profile__body">
+          <p class="profile__name">{NAME}</p>
+          <p class="profile__role">{ROLE}</p>
+          <dl class="profile__facts">
+            <div>
+              <dt>Looking for</dt>
+              <dd>A full-time backend or full stack role</dd>
+            </div>
+            <div>
+              <dt>Based in</dt>
+              <dd>{LOCATION}</dd>
+            </div>
+            <div>
+              <dt>Work</dt>
+              <dd>Remote or relocation</dd>
+            </div>
+            <div>
+              <dt>Notice</dt>
+              <dd>{NOTICE_PERIOD}</dd>
+            </div>
+          </dl>
+          <p class="profile__links">
+            <a href={GITHUB_URL} target="_blank" rel="noopener me">
+              <Icon name="github" />
+              GitHub
+            </a>
+            <a href={LINKEDIN_URL} target="_blank" rel="noopener me">
+              <Icon name="linkedin" />
+              LinkedIn
+            </a>
+          </p>
+        </div>
+      </aside>
     </div>
-  </Section>
+  </header>
 
-  <Section
-    standfirst="Where this was learned"
-    title="Experience"
-    lede="Three engagements, and what each one actually required. The Hauldrive entry is the current one and the deepest."
-  >
-    <Timeline items={experience} class="border-b border-line" />
-  </Section>
+  <section class="section" id="principles" aria-labelledby="principles-title">
+    <div class="wrap">
+      <header class="section-head">
+        <h2 class="h2" id="principles-title">Habits I picked up the hard way</h2>
+      </header>
+      <ol class="principles" role="list">
+        {
+          principles.map((p) => (
+            <li class="principle card">
+              <h3>{p.title}</h3>
+              <p class="principle__body">{p.body}</p>
+              <a class="go" href={p.href}>
+                {p.link}
+                <Icon name="arrow-right" />
+              </a>
+            </li>
+          ))
+        }
+        <li class="principle principle--more card">
+          <h3>The longer versions are in the writing</h3>
+          <p class="principle__body">{postCount} posts on {topicText}.</p>
+          <a class="go" href="/blog/">
+            All writing
+            <Icon name="arrow-right" />
+          </a>
+        </li>
+      </ol>
+    </div>
+  </section>
 
-  <Section
-    standfirst="What I reach for"
-    title="Tools and technologies"
-    lede="What I reach for, grouped by where it sits in a system."
-  >
-    <dl class="border-t border-line">
-      {
-        skills.map((s) => (
-          <div class="grid gap-x-6 gap-y-2 border-b border-line py-4 sm:grid-cols-[9.5rem_1fr]">
-            <dt class="label pt-1">{s.group}</dt>
-            <dd class="flex flex-wrap gap-x-3 gap-y-1.5 font-mono text-xs text-muted">
-              {s.items.map((item) => (
-                <span>{item}</span>
-              ))}
-            </dd>
+  <section class="section section--alt" id="experience" aria-labelledby="xp-title">
+    <div class="wrap">
+      <header class="section-head section-head--split">
+        <h2 class="h2" id="xp-title">Experience</h2>
+        <p class="lead">Every bullet from both resume versions.</p>
+        <div class="section-head__aside">
+          <a class="btn btn--secondary btn--sm" href={RESUME_URL} target="_blank" rel="noopener">
+            Resume, PDF
+            <Icon name="download" />
+          </a>
+        </div>
+      </header>
+      <div class="stack">
+        {experience.map((role) => <RoleEntry role={role} />)}
+        <article class="edu card">
+          <p class="edu__when mono">{education.period}</p>
+          <div>
+            <h3>{education.degree}</h3>
+            <p class="edu__school">{education.school}, {education.place}</p>
           </div>
-        ))
-      }
-    </dl>
-  </Section>
-
-  <Section standfirst="For completeness" title="Education">
-    <div class="border-y border-line py-6">
-      <p class="font-mono text-xs text-faint">
-        {education.period} · {education.location}
-      </p>
-      <h3 class="mt-2.5 font-semibold tracking-tight text-fg">
-        {education.degree}
-      </h3>
-      <p class="mt-1 text-sm text-muted">{education.school}</p>
+        </article>
+      </div>
     </div>
+  </section>
 
-    <!--
-      The primary action here is the CV again.
-
-      In v5 this led with "Start a project" and demoted the CV to a footnote,
-      because the site was selling freelance work. It is a job search now, and a
-      hiring manager on an about page wants the PDF. The freelance ask stays, one
-      step down and named for what it is.
-    -->
-    <div class="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3">
-      <Button variant="primary" href={RESUME_URL} target="_blank" rel="noopener">
-        Download resume
-        <Icon name="arrow-right" class="size-4" />
-      </Button>
-      <Button href={`mailto:${MAIL_ADDRESS}`}>
-        <Icon name="mail" class="size-4" />
-        Email me directly
-      </Button>
-      <a
-        href="/services/"
-        class="text-sm text-faint underline decoration-rule underline-offset-4 hover:text-accent hover:decoration-accent"
-      >
-        Freelance work, for clients
-      </a>
+  <section class="section" id="projects" aria-labelledby="projects-title">
+    <div class="wrap">
+      <header class="section-head">
+        <h2 class="h2" id="projects-title">Projects outside the day job</h2>
+      </header>
+      <div class="projects">
+        {
+          projects.map((p) => (
+            <article class="project card">
+              <p class="project__meta mono">
+                <span>{p.role}</span>
+                <span aria-hidden="true">·</span>
+                <span>{p.period}</span>
+              </p>
+              <h3>{p.name}</h3>
+              <p class="project__sum">{p.summary}</p>
+              <ul class="project__bullets">
+                {p.bullets.map((b) => (
+                  <li>{b}</li>
+                ))}
+              </ul>
+              <ul class="chips" aria-label="Stack">
+                {p.stack.map((s) => (
+                  <li>{s}</li>
+                ))}
+              </ul>
+              <p class="project__links">
+                {p.caseStudy && (
+                  <a class="go" href={`/work/${p.caseStudy}/`}>
+                    Read the case study
+                    <Icon name="arrow-right" />
+                  </a>
+                )}
+                <a class="go" href={p.url} target="_blank" rel="noopener">
+                  {p.urlLabel}
+                  <Icon name="arrow-up-right" class="up" />
+                </a>
+              </p>
+            </article>
+          ))
+        }
+      </div>
     </div>
-  </Section>
+  </section>
 
-  <Cta />
+  <section class="section section--alt" id="incidents" aria-labelledby="inc-title">
+    <div class="wrap">
+      <header class="section-head">
+        <h2 class="h2" id="inc-title">Things that broke</h2>
+      </header>
+      <IncidentCards items={incidents} />
+    </div>
+  </section>
+
+  <section class="section" id="skills" aria-labelledby="skills-title">
+    <div class="wrap skills-grid">
+      <div>
+        <header class="section-head">
+          <h2 class="h2" id="skills-title">Skills</h2>
+          <p class="lead">The same list as the resume.</p>
+        </header>
+        <dl class="skills card">
+          {
+            skills.map((s) => (
+              <div class="skill">
+                <dt class="mono">{s.group}</dt>
+                <dd>{s.items.join(", ")}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+
+      <aside class="resumes" aria-labelledby="resume-title">
+        <h2 class="resumes__title" id="resume-title">Resume</h2>
+        <p class="muted">PDF, one page. Two versions of the same history.</p>
+        <a class="file card card--link" href={RESUME_URL} target="_blank" rel="noopener">
+          <span class="file__icon"><Icon name="download" /></span>
+          <span>
+            <strong>Full stack, backend-leaning</strong>
+            <span class="muted">The one to read by default.</span>
+          </span>
+        </a>
+        <a class="file card card--link" href={RESUME_BACKEND_URL} target="_blank" rel="noopener">
+          <span class="file__icon"><Icon name="download" /></span>
+          <span>
+            <strong>Backend only</strong>
+            <span class="muted">Frontend bullets swapped for backend ones.</span>
+          </span>
+        </a>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section section--alt" id="contact">
+    <div class="wrap">
+      <ContactCard />
+    </div>
+  </section>
 </Base>
+
+<style>
+  /* ------------------------------------------------------------- header -- */
+
+  .head {
+    padding-block: clamp(3rem, 2rem + 4vw, 5.5rem) clamp(3.5rem, 2.5rem + 3vw, 5rem);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .head__grid {
+    display: grid;
+    gap: 3rem;
+  }
+
+  @media (min-width: 64rem) {
+    .head__grid {
+      grid-template-columns: minmax(0, 1fr) 22rem;
+      gap: 5rem;
+      align-items: start;
+    }
+
+    .profile {
+      position: sticky;
+      top: calc(var(--header-h) + 1.5rem);
+    }
+  }
+
+  .head__title {
+    font-size: clamp(2.6rem, 1.6rem + 3.6vw, 4.25rem);
+    letter-spacing: -0.045em;
+    line-height: 1.02;
+  }
+
+  .bio {
+    display: grid;
+    gap: 1.1rem;
+    margin-top: 1.5rem;
+    max-width: 40rem;
+  }
+
+  .bio .lead {
+    color: var(--ink);
+  }
+
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin-top: 2rem;
+  }
+
+  .profile {
+    overflow: hidden;
+    max-width: 24rem;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .profile :global(.profile__photo) {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    background: var(--bg-2);
+  }
+
+  .profile__body {
+    padding: 1.25rem 1.35rem 1.35rem;
+  }
+
+  .profile__name {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .profile__role {
+    font-size: 0.9375rem;
+    color: var(--muted);
+  }
+
+  .profile__facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.9rem 1rem;
+    margin-top: 1.1rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .profile__facts > div:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .profile__facts dt {
+    font-family: var(--mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+
+  .profile__facts dd {
+    margin-top: 0.2rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .profile__links {
+    display: flex;
+    gap: 1.25rem;
+    margin-top: 1.1rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .profile__links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.875rem;
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  .profile__links a:hover {
+    color: var(--ink);
+  }
+
+  .profile__links :global(svg) {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  /* --------------------------------------------------------- principles -- */
+
+  .principles {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 48rem) {
+    .principles {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 72rem) {
+    .principles {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .principle {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    padding: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+  }
+
+  .principle--more {
+    border-style: dashed;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .principle h3 {
+    font-size: 1.1875rem;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+  }
+
+  .principle__body {
+    font-size: 0.9375rem;
+    color: var(--muted);
+  }
+
+  .principle .go {
+    margin-top: auto;
+    padding-top: 0.5rem;
+    font-size: 0.875rem;
+  }
+
+  /* --------------------------------------------------------- experience -- */
+
+  .stack {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .edu {
+    display: grid;
+    gap: 0.5rem 2rem;
+    padding: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+  }
+
+  @media (min-width: 48rem) {
+    .edu {
+      grid-template-columns: 10rem minmax(0, 1fr);
+    }
+  }
+
+  .edu__when {
+    padding-top: 0.2rem;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  .edu h3 {
+    font-size: 1.1875rem;
+    letter-spacing: -0.02em;
+  }
+
+  .edu__school {
+    margin-top: 0.1rem;
+    font-weight: 500;
+    color: var(--accent-text);
+  }
+
+  /* ----------------------------------------------------------- projects -- */
+
+  .projects {
+    display: grid;
+    gap: 1rem;
+  }
+
+  @media (min-width: 64rem) {
+    .projects {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .project {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: clamp(1.25rem, 1rem + 1.5vw, 2rem);
+  }
+
+  .project__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  .project h3 {
+    font-size: 1.5rem;
+    letter-spacing: -0.03em;
+  }
+
+  .project__sum {
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .project__bullets {
+    display: grid;
+    gap: 0.5rem;
+    padding-left: 1.1rem;
+    font-size: 0.9375rem;
+  }
+
+  .project__bullets li::marker {
+    color: var(--faint);
+  }
+
+  .project__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+    margin-top: auto;
+    padding-top: 0.5rem;
+    font-size: 0.9375rem;
+  }
+
+  /* ------------------------------------------------------------- skills -- */
+
+  .skills-grid {
+    display: grid;
+    gap: 3rem;
+  }
+
+  @media (min-width: 64rem) {
+    .skills-grid {
+      grid-template-columns: minmax(0, 1fr) 20rem;
+      align-items: end;
+    }
+  }
+
+  .skills {
+    padding: 0.5rem 1.25rem;
+  }
+
+  .skill {
+    display: grid;
+    gap: 0.2rem 1.5rem;
+    padding-block: 0.85rem;
+    font-size: 0.9375rem;
+  }
+
+  .skill + .skill {
+    border-top: 1px solid var(--line);
+  }
+
+  .skill dt {
+    padding-top: 0.15rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+
+  @media (min-width: 40rem) {
+    .skill {
+      grid-template-columns: 9rem minmax(0, 1fr);
+    }
+  }
+
+  .resumes {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .resumes__title {
+    font-size: 1.375rem;
+    letter-spacing: -0.025em;
+  }
+
+  .resumes > .muted {
+    margin-top: -0.4rem;
+    font-size: 0.9375rem;
+  }
+
+  .file {
+    display: flex;
+    gap: 0.9rem;
+    align-items: center;
+    padding: 1rem 1.1rem;
+    text-decoration: none;
+  }
+
+  .file__icon {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    flex: none;
+    border-radius: 0.6rem;
+    background: var(--accent-soft);
+    color: var(--accent-text);
+  }
+
+  .file__icon :global(svg) {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+
+  .file strong {
+    display: block;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .file .muted {
+    display: block;
+    font-size: 0.875rem;
+  }
+</style>

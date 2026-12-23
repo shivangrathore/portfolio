@@ -1,8 +1,10 @@
 ---
-title: "Don't Use Stripe Subscriptions"
-description: "Why a metered B2B product outgrows subscription APIs, and what a custom billing engine looks like: an activity ledger, immutable cycles, proration you control."
+title: "Don't use Stripe Subscriptions"
+description: "Billing per active device means the quantity changes on its own. Why that outgrows Stripe Subscriptions, and how to bill when Stripe only collects the money."
 pubDate: "2026-08-18"
 tags: ["Backend", "Billing", "Stripe", "Postgres", "Go", "SaaS"]
+topic: "Billing"
+featured: true
 draft: false
 ---
 
@@ -66,7 +68,7 @@ CREATE INDEX ON device_billing_events (account_id, effective_on);
 
 Two things in that table earn their place.
 
-`effective_on` is a `date`, not a `timestamptz`. Billing boundaries are calendar concepts: a device added "on the 3rd" is added on the 3rd regardless of what hour the API call happened to land on. (This distinction has a whole failure mode of its own, which I wrote up separately in [The Timezone Bug That Skipped a Month of Invoices](/blog/timezone-bug-that-skipped-invoices).)
+`effective_on` is a `date`, not a `timestamptz`. Billing boundaries are calendar concepts: a device added "on the 3rd" is added on the 3rd regardless of what hour the API call happened to land on. (This distinction has a whole failure mode of its own, which I wrote up separately in [The timezone bug that skipped a month of invoices](/blog/timezone-bug-that-skipped-invoices/).)
 
 `reason` is free text and it will save you a support ticket a week. "deactivated, customer request", "activated, trial converted", "deactivated, data migration". You will be asked.
 
@@ -173,7 +175,7 @@ CREATE TABLE billing_cycles (
 );
 ```
 
-`unit_price_pence` is copied onto the row rather than joined from the pricing table. Raise your prices in eighteen months and every historic invoice still reproduces exactly. The same argument applies to trial terms, tax rates, and anything else a customer was quoted at a point in time, see [Version Your Policies, Snapshot at Bind Time](/blog/versioned-policies).
+`unit_price_pence` is copied onto the row rather than joined from the pricing table. Raise your prices in eighteen months and every historic invoice still reproduces exactly. The same argument applies to trial terms, tax rates, and anything else a customer was quoted at a point in time, see [Version your policies, snapshot at bind time](/blog/versioned-policies/).
 
 The `UNIQUE (account_id, period_start)` is your idempotency key. The close job will run twice one day, because a deploy will overlap a cron, and this constraint is what makes that a no-op instead of a duplicate invoice.
 
@@ -280,7 +282,7 @@ func TestBillableDays(t *testing.T) {
 
 Every one of those is a real support question, answered by a test that runs in microseconds with no database, no HTTP, and no clock. Rerun the whole ledger for an account and you get byte-identical invoices. Try that against a vendor's proration engine.
 
-The last row in that table, a device activating exactly on the period boundary, is the one that will eventually go wrong in production for a reason that has nothing to do with billing. That story is [the next post](/blog/timezone-bug-that-skipped-invoices).
+The last row in that table, a device activating exactly on the period boundary, is the one that will eventually go wrong in production for a reason that has nothing to do with billing. That story is [the next post](/blog/timezone-bug-that-skipped-invoices/).
 
 ## When to just use Subscriptions
 

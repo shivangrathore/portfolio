@@ -1,0 +1,94 @@
+---
+/** One production number per product, set as figures. Same counts as the resume. */
+import { stats, COUNTED } from "@/lib/work";
+---
+
+<ul class="stats card" role="list" aria-label={`In production, counted ${COUNTED}`}>
+  {
+    stats.map((s) => (
+      <li class="stat">
+        <p class="stat__fig">{s.figure}</p>
+        <div class="stat__text">
+          <p class="stat__label">{s.label}</p>
+          <p class="stat__detail">{s.detail}</p>
+        </div>
+      </li>
+    ))
+  }
+</ul>
+<p class="stats__note mono">Counted {COUNTED}. The same figures are on the resume.</p>
+
+<style>
+  /* Phones: one row per stat, figure beside its text. Wider: a column each. */
+  .stats {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow: hidden;
+  }
+
+  .stat {
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+    padding: 1.1rem clamp(1.1rem, 0.8rem + 1vw, 1.75rem);
+  }
+
+  .stat + .stat {
+    border-top: 1px solid var(--line);
+  }
+
+  @media (min-width: 48rem) {
+    .stats {
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+    }
+
+    .stat {
+      display: block;
+      padding: clamp(1.1rem, 0.8rem + 1vw, 1.75rem);
+    }
+
+    .stat + .stat {
+      border-top: 0;
+      border-left: 1px solid var(--line);
+    }
+
+    .stat__text {
+      margin-top: 0.65rem;
+    }
+  }
+
+  .stat__fig {
+    flex: none;
+    min-width: 3.1em;
+    font-size: clamp(2rem, 1.5rem + 1.6vw, 2.75rem);
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    line-height: 1;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat__label {
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--ink);
+  }
+
+  .stat__detail {
+    margin-top: 0.2rem;
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+
+  .stats__note {
+    margin-top: 0.75rem;
+    font-size: 0.75rem;
+    color: var(--faint);
+  }
+</style>

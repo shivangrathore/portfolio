@@ -1,21 +1,16 @@
 title: "Code Compiler"
-description: "A self-hosted full-stack code execution platform supporting multiple languages with real-time output and sandboxed environments."
-date: "2024"
-featured: false
+description: "A self-hosted code runner. An Express API queues each run in Redis, a worker executes it in a per-language Docker image, and the browser polls for the result."
+year: "2024"
+language: "TypeScript"
 technologies:
-  - Next.js
   - TypeScript
-  - Docker
-  - WebSocket
-  - Node.js
   - Express
   - Redis
-  - Tailwind CSS
-features:
-  - "Supports multiple programming languages (C, C++, Python, Go, etc.)"
-  - "Real-time code execution with output streaming over WebSocket"
-  - "Sandboxed Docker containers for safe execution"
-  - "Language selection and stdin support"
-  - "Execution timeouts and resource limits"
-  - "Responsive UI with dark mode"
+  - Docker
+  - Next.js
+  - Turborepo
+highlights:
+  - "Runs C, Java, Node and Python, each capped at 128 MB of memory, half a CPU and 10 seconds"
+  - "Job state lives in Redis, so the API stays stateless and a run can be stopped or polled from anywhere"
 github: "https://github.com/shivangrathore/code-compiler"
+order: 10

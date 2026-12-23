@@ -3,47 +3,29 @@ import { Image } from "astro:assets";
 import { portrait, PORTRAIT_ALT } from "@/lib/portrait";
 
 interface Props {
-  /** Wrapper classes. Set the aspect ratio and width here. */
   class?: string;
-  /**
-   * The hairline around the image. Off for the accent band, where `line` is a
-   * dark grey that disappears against the blue and the caller supplies a ring
-   * in the foreground colour instead.
-   */
-  frame?: boolean;
-  /** Widest the image is ever displayed, in CSS pixels. Drives the srcset. */
-  width?: number;
-  sizes?: string;
+  width: number;
+  sizes: string;
   loading?: "eager" | "lazy";
+  /** "high" for the hero, where the photo is the largest thing on the first screen. */
+  fetchpriority?: "high" | "auto";
 }
 
-const {
-  class: className,
-  frame = true,
-  width = 640,
-  sizes = "(min-width: 1024px) 24rem, 60vw",
-  loading = "lazy",
-} = Astro.props;
+const { class: className, width, sizes, loading = "lazy", fetchpriority } = Astro.props;
 ---
 
 {
   portrait && (
-    <figure
-      class:list={[
-        "relative overflow-hidden bg-surface",
-        frame && "border border-line",
-        className,
-      ]}
-    >
-      <Image
-        src={portrait}
-        alt={PORTRAIT_ALT}
-        widths={[width / 2, width, width * 2]}
-        sizes={sizes}
-        loading={loading}
-        decoding="async"
-        class="size-full object-cover"
-      />
-    </figure>
+    <Image
+      src={portrait}
+      alt={PORTRAIT_ALT}
+      width={width}
+      widths={[0.5, 0.75, 1, 1.5, 2].map((k) => Math.round(width * k)).filter((w) => w <= portrait.width)}
+      sizes={sizes}
+      loading={loading}
+      decoding={fetchpriority === "high" ? "sync" : "async"}
+      fetchpriority={fetchpriority}
+      class={className}
+    />
   )
 }

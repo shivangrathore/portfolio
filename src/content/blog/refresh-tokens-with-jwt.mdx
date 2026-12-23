@@ -1,8 +1,9 @@
 ---
-title: "Refresh Tokens With JWT"
-description: "Why one JWT is never enough, and how to build a two-token login that can actually be revoked, using rotation, session rows, and a client that doesn't stampede."
+title: "Refresh tokens with JWT"
+description: "One long-lived JWT can't be revoked. A two-token login can: refresh tokens rotate against session rows, and the client refreshes once instead of stampeding."
 pubDate: "2026-04-21"
 tags: ["Backend", "Authentication", "JWT", "TypeScript", "Node.js", "Security"]
+topic: "Auth and multi-tenancy"
 ---
 
 How long should the access token last?
@@ -559,4 +560,4 @@ Honestly, it's the cheapest security upgrade available to a JWT setup.
 
 ---
 
-This is the first of three posts on the same auth stack. Next: [Putting Permissions Inside the JWT](/blog/permissions-inside-jwt), on what to put in the access token beyond a user id. After that, [One Backend, Multiple Products](/blog/one-backend-multiple-products), on what happens to all of this when you ship a second product.
+This is the first of three posts on the same auth stack. Next: [I put permissions in the JWT, then took them out](/blog/permissions-inside-jwt/), on what to put in the access token beyond a user id. After that, [One backend, multiple products](/blog/one-backend-multiple-products/), on what happens to all of this when you ship a second product.

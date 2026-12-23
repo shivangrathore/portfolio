@@ -1,0 +1,36 @@
+---
+/** The header every inner page opens with: the title, and one line on what the page holds. */
+interface Props {
+  title: string;
+  lead?: string;
+}
+
+const { title, lead } = Astro.props;
+---
+
+<header class="page-head">
+  <div class="wrap">
+    <h1 class="page-head__title">{title}</h1>
+    {lead && <p class="lead">{lead}</p>}
+    <slot />
+  </div>
+</header>
+
+<style>
+  .page-head {
+    padding-block: clamp(3rem, 2rem + 4vw, 5.5rem) clamp(2.5rem, 2rem + 2vw, 3.5rem);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .page-head__title {
+    max-width: 22ch;
+    font-size: clamp(2.4rem, 1.6rem + 3.2vw, 3.9rem);
+    letter-spacing: -0.045em;
+    line-height: 1.04;
+  }
+
+  .lead {
+    margin-top: 1.1rem;
+    max-width: 40rem;
+  }
+</style>

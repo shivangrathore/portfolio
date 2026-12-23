@@ -1,0 +1,152 @@
+---
+import Icon from "@/components/Icon.astro";
+import { EMAIL, LINKEDIN_URL, RESUME_URL, LOCATION, NOTICE } from "@/lib/site";
+
+interface Props {
+  /** Heading level, so the card can sit under any section structure. */
+  as?: "h2" | "h3";
+}
+
+const { as: Heading = "h2" } = Astro.props;
+---
+
+<div class="contact card">
+  <div class="contact__text">
+    <Heading class="h2" id="contact-title">I'm looking for a full-time backend or full stack role.</Heading>
+    <p class="lead">
+      Remote, or relocating from {LOCATION}. I can start after {NOTICE}, and email is the quickest
+      way to reach me.
+    </p>
+  </div>
+
+  <div class="contact__actions">
+    <div class="contact__buttons">
+      <a class="btn btn--primary btn--lg" href={`mailto:${EMAIL}`}>
+        <Icon name="mail" />
+        Email me
+      </a>
+      <a class="btn btn--secondary btn--lg" href={RESUME_URL} target="_blank" rel="noopener">
+        <Icon name="download" />
+        Resume
+      </a>
+      <a class="btn btn--secondary btn--lg" href={LINKEDIN_URL} target="_blank" rel="noopener me">
+        <Icon name="linkedin" />
+        LinkedIn
+      </a>
+    </div>
+    <p class="contact__email">
+      <span class="mono">{EMAIL}</span>
+      <button class="copy" type="button" data-copy={EMAIL} aria-label="Copy email address">
+        <Icon name="copy" class="i-copy" />
+        <Icon name="check" class="i-done" />
+        <span class="copy__label">Copy</span>
+      </button>
+    </p>
+  </div>
+</div>
+
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy ?? "");
+        button.classList.add("done");
+        const label = button.querySelector(".copy__label");
+        if (label) label.textContent = "Copied";
+        setTimeout(() => {
+          button.classList.remove("done");
+          if (label) label.textContent = "Copy";
+        }, 1800);
+      } catch {
+        // Clipboard blocked: the address is on screen and in the mailto link.
+      }
+    });
+  }
+</script>
+
+<style>
+  .contact {
+    position: relative;
+    display: grid;
+    gap: 2rem;
+    overflow: hidden;
+    padding: clamp(1.75rem, 1rem + 3.5vw, 4rem);
+    border-radius: calc(var(--radius-lg) + 0.25rem);
+    background:
+      radial-gradient(70% 90% at 100% 0%, var(--glow), transparent 65%),
+      var(--card);
+    box-shadow: var(--shadow-md);
+  }
+
+  .contact__text,
+  .contact__actions {
+    position: relative;
+  }
+
+  .contact__text {
+    display: grid;
+    gap: 0.85rem;
+    max-width: 38rem;
+  }
+
+  @media (min-width: 64rem) {
+    .contact {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      column-gap: 3rem;
+    }
+  }
+
+  .contact__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .contact__email {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 1rem;
+    color: var(--muted);
+  }
+
+  .contact__email .mono {
+    font-size: 0.875rem;
+    color: var(--text);
+  }
+
+  .copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0.55rem;
+    border: 1px solid var(--line-2);
+    border-radius: 0.4rem;
+    background: var(--card);
+    font-size: 0.75rem;
+    color: var(--muted);
+    cursor: pointer;
+  }
+
+  .copy:hover {
+    color: var(--ink);
+    border-color: var(--faint);
+  }
+
+  .copy :global(svg) {
+    width: 0.85rem;
+    height: 0.85rem;
+  }
+
+  .copy :global(.i-done),
+  .copy.done :global(.i-copy) {
+    display: none;
+  }
+
+  .copy.done :global(.i-done) {
+    display: block;
+    color: var(--ok);
+  }
+</style>

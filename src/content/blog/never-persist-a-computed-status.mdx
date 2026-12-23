@@ -1,8 +1,10 @@
 ---
-title: "Never Persist a Computed Status"
-description: "A status column that depends on today's date is stale the moment the date moves. How to tell derived state from real state, and what you should store instead."
+title: "Never persist a computed status"
+description: "A status that depends on today's date goes stale while nothing writes to the row. One question finds every column like that, and a query replaces each one."
 pubDate: "2026-09-01"
 tags: ["Backend", "Postgres", "Data Modelling", "Architecture"]
+topic: "Data modelling"
+featured: true
 draft: false
 ---
 
@@ -76,7 +78,7 @@ Always right, by construction. Change the threshold and the next request reflect
 
 Two details worth doing deliberately:
 
-Pass `today` in, don't call `now()` in the query. A query that reaches for the clock is untestable and picks its own timezone. Resolve the business's calendar date once at the edge and pass it as a parameter, the reasons are the whole of [The Timezone Bug That Skipped a Month of Invoices](/blog/timezone-bug-that-skipped-invoices), but the short version is that `expiry_date::date < now()::date` quietly means "the UTC day" and that isn't your day for seven months a year.
+Pass `today` in, don't call `now()` in the query. A query that reaches for the clock is untestable and picks its own timezone. Resolve the business's calendar date once at the edge and pass it as a parameter, the reasons are the whole of [The timezone bug that skipped a month of invoices](/blog/timezone-bug-that-skipped-invoices/), but the short version is that `expiry_date::date < now()::date` quietly means "the UTC day" and that isn't your day for seven months a year.
 
 Write the ladder once. The `CASE` belongs in one query file, or one view, and every caller uses it. The moment two endpoints each hand-roll their own ladder you're back to two implementations, just without the column.
 
@@ -150,7 +152,7 @@ For "this asset is due for service", the inputs are the last service date and th
 
 For a trial: store `trial_started_at` and the policy that was in force when it started. `ending_soon` is arithmetic on those two.
 
-There's a real subtlety in that last one. Some inputs *should* be frozen, and freezing them is not the same mistake. If a customer started a trial under a 30-day policy and you later change the default to 14, their trial is still 30 days, because that's what they were told. So you snapshot the *policy* onto the trial at the moment it starts, and then compute the status from the snapshot forever after. That's the pattern in [Version Your Policies, Snapshot at Bind Time](/blog/versioned-policies), and it's compatible with this post rather than in tension with it: **snapshot the inputs that were agreed; compute the status that follows from them.** Never the reverse.
+There's a real subtlety in that last one. Some inputs *should* be frozen, and freezing them is not the same mistake. If a customer started a trial under a 30-day policy and you later change the default to 14, their trial is still 30 days, because that's what they were told. So you snapshot the *policy* onto the trial at the moment it starts, and then compute the status from the snapshot forever after. That's the pattern in [Version your policies, snapshot at bind time](/blog/versioned-policies/), and it's compatible with this post rather than in tension with it: **snapshot the inputs that were agreed; compute the status that follows from them.** Never the reverse.
 
 ## The one legitimate reason to write it down
 

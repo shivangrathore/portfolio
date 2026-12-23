@@ -1,0 +1,81 @@
+---
+import type { GetStaticPaths } from "astro";
+import { render, type CollectionEntry } from "astro:content";
+import Article from "@/layouts/Article.astro";
+import PostCards from "@/components/PostCards.astro";
+import { features } from "@/lib/work";
+import { getPosts, getStudies } from "@/lib/content";
+import { minutesRead } from "@/lib/format";
+
+export const getStaticPaths = (async () => {
+  const studies = await getStudies();
+  const posts = await getPosts();
+  return studies.map((study) => ({ params: { slug: study.id }, props: { study, posts } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  study: CollectionEntry<"caseStudies">;
+  posts: CollectionEntry<"blog">[];
+}
+
+const { study, posts } = Astro.props;
+const { Content, headings } = await render(study);
+const d = study.data;
+
+const facts = [
+  { label: "Role", value: d.role },
+  ...(d.team ? [{ label: "Team", value: d.team }] : []),
+  { label: "Timeline", value: d.timeline },
+  ...(d.demo ? [{ label: "Live", value: new URL(d.demo).host.replace(/^www\./, ""), href: d.demo }] : []),
+  ...(d.stack.length ? [{ label: "Stack", value: d.stack.join(", "), wide: true }] : []),
+];
+
+// Listed in frontmatter, and filtered against what is published, so a draft
+// named there never turns into a dead link in production.
+const byId = new Map(posts.filter((p) => !p.data.draft).map((p) => [p.id, p]));
+const related = d.related.map((id) => byId.get(id)).filter((p) => p !== undefined);
+
+// The same screenshot the homepage shows for this product.
+const feature = features.find((f) => f.caseStudy === `/work/${study.id}/`);
+const cover = feature && {
+  src: feature.image,
+  alt: feature.alt,
+  host: feature.host,
+  caption: feature.caption,
+  tone: feature.tone,
+};
+---
+
+<Article
+  kind="study"
+  path={`/work/${study.id}/`}
+  title={d.title}
+  description={d.description}
+  pubDate={d.pubDate}
+  updatedDate={d.updatedDate}
+  readingTime={minutesRead(study.body)}
+  tags={d.tags}
+  crumb={d.name}
+  headings={headings}
+  facts={facts}
+  highlights={d.highlights}
+  cover={cover}
+>
+  <Content />
+  {
+    related.length > 0 && (
+      <section slot="after" class="related" aria-labelledby="related-title">
+        <h2 id="related-title">Related writing</h2>
+        <PostCards posts={related} />
+      </section>
+    )
+  }
+</Article>
+
+<style>
+  .related h2 {
+    margin-bottom: 1rem;
+    font-size: 1.25rem;
+    letter-spacing: -0.02em;
+  }
+</style>

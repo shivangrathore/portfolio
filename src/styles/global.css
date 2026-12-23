@@ -1,565 +1,860 @@
-@import "tailwindcss";
-
 /*
-  v5: ink, paper, and one electric blue.
+  Design system.
 
-  Two systems were rejected before this one, and it is worth writing down why,
-  because both are traps that look fine in isolation.
+  One neutral scale (zinc), one accent (blue) and one status colour (green,
+  only for "available" and "fixed"). Product screenshots bring their own
+  colour, so the chrome around them stays quiet.
 
-  v4 was neutral grey with a green accent, hairline borders on every element,
-  and mono micro-caps as the only decorative type. That is the house style of
-  every generated portfolio on the internet.
-
-  The first v5 attempt was warm cream, a high-contrast serif, and a vermilion
-  accent. Editorial, and better, but it is almost exactly Anthropic's brand
-  palette, which means it reads as "made by Claude" to anyone who has seen a
-  Claude page. Swapped out.
-
-  What this is instead:
-
-  - Cool paper, not cream. Very slightly blue-grey, so it reads as paper stock
-    rather than parchment and shares no ground with the warm-cream look.
-  - Electric blue, used at full strength and in quantity. Not a 6px accent dot:
-    whole bands of the page are blue with white type on them. An accent colour
-    used timidly reads as a theme variable. A colour used confidently reads as
-    a decision someone made.
-  - Archivo across the board, using its width axis. Display type is Expanded,
-    body is normal width. Nothing generated uses a width axis, because nothing
-    generated knows it exists.
-  - Density. Generated pages are sparse and evenly spaced, everything breathing
-    the same amount. This one packs data tightly where data belongs and leaves
-    real air only where the eye should stop.
-
-  Light values live in @theme because that is what a browser with no stored
-  preference and no system preference gets. Dark values live in --d-* and are
-  aliased onto the same tokens, so a colour is written once and every utility
-  keeps working in both themes with no dark: variant in the markup.
+  Dark tokens are written twice: once for visitors whose system prefers dark
+  and who have not picked a theme, once for an explicit choice. The inline
+  script in BaseHead sets data-theme before first paint.
 */
-@theme {
-  /* Cool paper. Enough blue in it to sit under the accent without arguing. */
-  --color-bg: oklch(0.981 0.002 265);
-  --color-surface: oklch(0.951 0.004 265);
-  /* Row separator inside a list. Deliberately almost invisible. */
-  --color-line: oklch(0.888 0.005 265);
-  /* Band opener and control edges. Heavy enough to read as structure. */
-  --color-rule: oklch(0.72 0.008 265);
-  --color-border: oklch(0.80 0.007 265);
-  /* Near-black with a trace of blue. Pure #000 on paper looks like a printing
-     error, and a warm black would pull the page toward the cream look. */
-  --color-fg: oklch(0.17 0.011 265);
-  --color-muted: oklch(0.425 0.011 265);
-  /* Carries dates and captions at 12-13px, so it still has to clear 4.5:1
-     against both bg and surface. 0.58 measures 4.1 and fails. */
-  --color-faint: oklch(0.525 0.011 265);
-  /* Electric blue. Dark enough to carry white type when a band is filled with
-     it, saturated enough that it never reads as "corporate blue". */
-  --color-accent: oklch(0.475 0.265 264);
-  --color-accent-fg: oklch(0.99 0 0);
-  /* One step brighter, for links and small type on paper where the filled
-     value is heavier than it needs to be. */
-  --color-accent-soft: oklch(0.54 0.245 264);
-  --color-danger: oklch(0.515 0.19 27);
 
-  /* Body and UI. */
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  /* Headlines, the wordmark and the standfirst. Never paragraphs. */
-  --font-display: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Geist Mono Variable", ui-monospace, "SFMono-Regular", monospace;
+:root {
+  color-scheme: light;
 
-  /*
-    Type scale.
+  --sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-    Display sizes carry font-stretch: 125% (Archivo Expanded) and heavy weight,
-    set in the utilities below rather than here, because Tailwind's --text-*
-    triple only covers size, line-height, letter-spacing and weight. Expanded
-    type needs more negative tracking than normal width does, not less: the
-    letters are already wide, so the default spacing between them reads loose.
+  --bg: #ffffff;
+  --bg-2: #fafafa;
+  --card: #ffffff;
+  --ink: #09090b;
+  --text: #3f3f46;
+  --muted: #63636d;
+  --faint: #71717a; /* lightest text that still clears 4.5:1 on --bg-2 */
+  --line: #e4e4e7;
+  --line-2: #d4d4d8;
 
-    The bottom of the display clamp is set by the phone, not by taste. At
-    2.5rem the headline filled a 420px screen on its own and pushed both
-    buttons under the fold, which on the majority of this site's traffic means
-    the call to action is never seen at all.
-  */
-  --text-display: clamp(2.125rem, 5.2vw, 4.25rem);
-  --text-display--line-height: 0.96;
-  --text-display--letter-spacing: -0.035em;
-  --text-display--font-weight: 700;
+  --accent: #2563eb;
+  --accent-text: #1d4ed8;
+  --accent-soft: #eff6ff;
+  --accent-line: #bfdbfe;
 
-  --text-title: clamp(1.875rem, 3.6vw, 2.75rem);
-  --text-title--line-height: 1.0;
-  --text-title--letter-spacing: -0.03em;
-  --text-title--font-weight: 700;
+  --ok: #16a34a;
+  --ok-soft: #dcfce7;
+  --ok-text: #15803d;
 
-  --text-heading: clamp(1.5rem, 2.2vw, 1.875rem);
-  --text-heading--line-height: 1.04;
-  --text-heading--letter-spacing: -0.022em;
-  --text-heading--font-weight: 700;
+  --grid: rgb(9 9 11 / 0.055);
+  --glow: rgb(37 99 235 / 0.14);
+  --code-bg: #fafafa;
 
-  /* The paragraph directly under a display heading. */
-  --text-lede: clamp(1.0625rem, 1.4vw, 1.25rem);
-  --text-lede--line-height: 1.55;
+  --shadow-sm: 0 1px 2px rgb(16 24 40 / 0.05);
+  --shadow-md: 0 1px 2px rgb(16 24 40 / 0.04), 0 12px 28px -10px rgb(16 24 40 / 0.14);
+  --shadow-lg: 0 2px 6px rgb(16 24 40 / 0.05), 0 28px 60px -18px rgb(16 24 40 / 0.28);
 
-  --container-shell: 84rem;
+  --radius: 0.75rem;
+  --radius-lg: 1.25rem;
+  --header-h: 4rem;
+  --measure: 42rem;
+  --gutter: clamp(1.25rem, 0.75rem + 2vw, 2rem);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-@layer base {
-  :root {
-    /* Near-black, cool. Not a slate-blue: that is the other generated look. */
-    --d-bg: oklch(0.155 0.008 265);
-    --d-surface: oklch(0.205 0.009 265);
-    --d-line: oklch(0.278 0.01 265);
-    --d-rule: oklch(0.44 0.012 265);
-    --d-border: oklch(0.37 0.011 265);
-    --d-fg: oklch(0.975 0.002 265);
-    --d-muted: oklch(0.735 0.01 265);
-    --d-faint: oklch(0.615 0.011 265);
-    /* Brighter on ink, or the blue goes black against the background. */
-    --d-accent: oklch(0.60 0.245 264);
-    --d-accent-fg: oklch(0.99 0 0);
-    --d-accent-soft: oklch(0.72 0.19 264);
-    --d-danger: oklch(0.71 0.16 25);
-  }
-
-  /* System preference, unless the visitor has explicitly chosen light. The
-     :not() keeps a stored light choice winning over a dark OS. */
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      color-scheme: dark;
-      --color-bg: var(--d-bg);
-      --color-surface: var(--d-surface);
-      --color-line: var(--d-line);
-      --color-rule: var(--d-rule);
-      --color-border: var(--d-border);
-      --color-fg: var(--d-fg);
-      --color-muted: var(--d-muted);
-      --color-faint: var(--d-faint);
-      --color-accent: var(--d-accent);
-      --color-accent-fg: var(--d-accent-fg);
-      --color-accent-soft: var(--d-accent-soft);
-      --color-danger: var(--d-danger);
-    }
-  }
-
-  /* Explicit choice. Declared last so it beats the media query either way. */
-  :root[data-theme="dark"] {
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --color-bg: var(--d-bg);
-    --color-surface: var(--d-surface);
-    --color-line: var(--d-line);
-    --color-rule: var(--d-rule);
-    --color-border: var(--d-border);
-    --color-fg: var(--d-fg);
-    --color-muted: var(--d-muted);
-    --color-faint: var(--d-faint);
-    --color-accent: var(--d-accent);
-    --color-accent-fg: var(--d-accent-fg);
-    --color-accent-soft: var(--d-accent-soft);
-    --color-danger: var(--d-danger);
+    --bg: #09090b;
+    --bg-2: #0e0e11;
+    --card: #121215;
+    --ink: #fafafa;
+    --text: #d4d4d8;
+    --muted: #a1a1aa;
+    --faint: #8a8a93;
+    --line: #232328;
+    --line-2: #303036;
+    --accent: #3b82f6;
+    --accent-text: #60a5fa;
+    --accent-soft: rgb(59 130 246 / 0.12);
+    --accent-line: rgb(59 130 246 / 0.32);
+    --ok: #22c55e;
+    --ok-soft: rgb(34 197 94 / 0.14);
+    --ok-text: #4ade80;
+    --grid: rgb(255 255 255 / 0.05);
+    --glow: rgb(59 130 246 / 0.2);
+    --code-bg: #0e0e11;
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.5);
+    --shadow-md: 0 1px 2px rgb(0 0 0 / 0.5), 0 12px 28px -10px rgb(0 0 0 / 0.7);
+    --shadow-lg: 0 2px 6px rgb(0 0 0 / 0.4), 0 28px 60px -18px rgb(0 0 0 / 0.85);
   }
+}
 
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #09090b;
+  --bg-2: #0e0e11;
+  --card: #121215;
+  --ink: #fafafa;
+  --text: #d4d4d8;
+  --muted: #a1a1aa;
+  --faint: #8a8a93;
+  --line: #232328;
+  --line-2: #303036;
+  --accent: #3b82f6;
+  --accent-text: #60a5fa;
+  --accent-soft: rgb(59 130 246 / 0.12);
+  --accent-line: rgb(59 130 246 / 0.32);
+  --ok: #22c55e;
+  --ok-soft: rgb(34 197 94 / 0.14);
+  --ok-text: #4ade80;
+  --grid: rgb(255 255 255 / 0.05);
+  --glow: rgb(59 130 246 / 0.2);
+  --code-bg: #0e0e11;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.5);
+  --shadow-md: 0 1px 2px rgb(0 0 0 / 0.5), 0 12px 28px -10px rgb(0 0 0 / 0.7);
+  --shadow-lg: 0 2px 6px rgb(0 0 0 / 0.4), 0 28px 60px -18px rgb(0 0 0 / 0.85);
+}
+
+/* --------------------------------------------------------------- base -- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--header-h) + 1.25rem);
+}
+
+@media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
   }
+}
 
-  body {
-    @apply bg-bg text-fg font-sans antialiased;
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 1rem;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+main {
+  flex: 1;
+}
+
+img,
+svg,
+picture,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  color: var(--ink);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+p,
+li,
+dd {
+  text-wrap: pretty;
+}
+
+dd {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 0.25rem;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--accent) 28%, transparent);
+  color: var(--ink);
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+/* ------------------------------------------------------------- layout -- */
+
+.wrap {
+  width: 100%;
+  max-width: calc(72rem + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.wrap--narrow {
+  max-width: calc(46rem + 2 * var(--gutter));
+}
+
+.section {
+  padding-block: clamp(4rem, 2.5rem + 5vw, 6.5rem);
+}
+
+.section--alt {
+  background: var(--bg-2);
+  border-block: 1px solid var(--line);
+}
+
+.section-head {
+  display: grid;
+  gap: 0.85rem;
+  max-width: 44rem;
+  margin-bottom: clamp(2rem, 1.25rem + 2.5vw, 3.5rem);
+}
+
+.section-head--split {
+  max-width: none;
+}
+
+@media (min-width: 48rem) {
+  .section-head--split {
+    grid-template-columns: minmax(0, 44rem) auto;
+    justify-content: space-between;
+    align-items: end;
+    column-gap: 2rem;
   }
 
-  /*
-    Every heading is Expanded and heavy. Set once here so no page has to
-    remember, and so a heading that forgets its size utility still looks like a
-    heading rather than bold body copy.
-  */
-  h1,
-  h2,
-  h3 {
-    font-family: var(--font-display);
-    font-stretch: 118%;
-    @apply font-bold tracking-tight;
+  .section-head--split > :is(.h2, .lead) {
+    grid-column: 1;
   }
 
-  ::selection {
-    @apply bg-accent text-accent-fg;
-  }
-
-  a {
-    @apply transition-colors;
-  }
-
-  :focus-visible {
-    @apply outline-2 outline-offset-2 outline-accent;
-  }
-
-  /* Geist Mono ships coding ligatures (=>, ===, ..., !=) whose glyphs overlap
-     neighbouring characters at these sizes. Render code literally. */
-  code,
-  pre,
-  kbd,
-  samp {
-    font-variant-ligatures: none;
-    font-feature-settings:
-      "liga" 0,
-      "clig" 0,
-      "calt" 0,
-      "dlig" 0;
-  }
-
-  :target {
-    scroll-margin-top: 6rem;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
-
-    *,
-    *::before,
-    *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-    }
+  .section-head--split > .section-head__aside {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: end;
+    padding-bottom: 0.35rem;
   }
 }
 
-/*
-  Scroll reveal. The hidden state is scoped to .js-reveal, which the script adds
-  to <html> before first paint, so a visitor with JS disabled or a crawler
-  reading the page gets everything at full opacity.
-*/
-.js-reveal .reveal {
-  opacity: 0;
-  transform: translateY(10px);
+/* --------------------------------------------------------------- type -- */
+
+.display {
+  font-size: clamp(2.6rem, 1.45rem + 4.4vw, 4.5rem);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 1.02;
+}
+
+.h2 {
+  font-size: clamp(1.875rem, 1.35rem + 1.9vw, 2.75rem);
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+
+.eyebrow::before {
+  content: "";
+  width: 1.25rem;
+  height: 1px;
+  background: currentColor;
+}
+
+.lead,
+.lede {
+  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem);
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.mono {
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.faint {
+  color: var(--faint);
+}
+
+.accent {
+  color: var(--accent-text);
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ------------------------------------------------------------ buttons -- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.6rem 1.1rem;
+  border: 1px solid transparent;
+  border-radius: 0.625rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
   transition:
-    opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.15s var(--ease);
 }
 
-.js-reveal .reveal.is-in {
-  opacity: 1;
-  transform: none;
+.btn svg {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .js-reveal .reveal {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
+.btn:active {
+  transform: translateY(1px);
 }
 
-/* The page gutter. Every full-width band puts its content in one of these. */
-@utility shell {
-  @apply mx-auto w-full max-w-shell px-5 sm:px-8 lg:px-14;
+.btn--primary {
+  background: var(--ink);
+  color: var(--bg);
+  box-shadow: var(--shadow-sm);
 }
 
-/* Reading measure for body copy outside .prose. */
-@utility measure {
-  max-width: 64ch;
+.btn--primary:hover {
+  background: color-mix(in oklab, var(--ink) 84%, var(--bg));
+  color: var(--bg);
 }
 
-/* Narrower, for a lede under a display heading that should not run the full
-   width of the column. */
-@utility measure-tight {
-  max-width: 50ch;
+.btn--secondary,
+.btn--ghost {
+  background: var(--card);
+  color: var(--ink);
+  border-color: var(--line-2);
+  box-shadow: var(--shadow-sm);
 }
 
-/*
-  Expanded display type. The width axis is the signature of this system, so it
-  gets an explicit utility rather than being buried in a component.
-*/
-@utility expanded {
-  font-family: var(--font-display);
-  font-stretch: 125%;
+.btn--secondary:hover,
+.btn--ghost:hover {
+  background: var(--bg-2);
+  border-color: var(--faint);
+  color: var(--ink);
 }
 
-/* The opposite end of the axis. Used for the standfirst above a headline and
-   for dense table headers, where narrow type packs without shrinking. */
-@utility condensed {
-  font-family: var(--font-display);
-  font-stretch: 78%;
+.btn--sm {
+  min-height: 2.25rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
 }
 
-/*
-  The standfirst: the small line that sits above a headline and says what
-  section this is. Condensed, uppercase, heavy, small. It is machine-ish on
-  purpose, but it is set in the display family rather than mono, which is what
-  keeps it from reading as the generated-portfolio micro-label.
-*/
-@utility standfirst {
-  font-family: var(--font-display);
-  font-stretch: 78%;
-  @apply text-xs font-bold uppercase tracking-[0.1em] text-accent;
+.btn--lg {
+  min-height: 3rem;
+  padding: 0.75rem 1.35rem;
+  font-size: 1rem;
 }
 
-/*
-  The neutral form of the standfirst, for column headings, spec-row terms and
-  anything else that labels a block without announcing a section.
-
-  In v4 this was mono, uppercase and tracked to 0.18em, which is the single most
-  recognisable tell of a generated portfolio. Same job here, done in condensed
-  bold sans: still unmistakably a label, no longer a costume.
-*/
-@utility label {
-  font-family: var(--font-display);
-  font-stretch: 78%;
-  @apply text-xs font-bold uppercase tracking-[0.1em] text-faint;
+/* A text link with an arrow that moves on hover. */
+.go {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 500;
+  color: var(--ink);
+  text-decoration: none;
 }
 
-/* Where genuinely machine type is right: prices, dates, counts, spec rows.
-   Lowercase and barely tracked, so it reads as data, not decoration. */
-@utility spec {
-  @apply font-mono text-xs tracking-tight text-faint;
+.go svg {
+  width: 1rem;
+  height: 1rem;
+  transition: transform 0.2s var(--ease);
 }
 
-/* Body link inside prose-ish copy. */
-@utility link {
-  @apply text-fg underline decoration-rule decoration-1 underline-offset-4 hover:decoration-accent hover:text-accent;
+.go:hover {
+  color: var(--accent-text);
 }
 
-/*
-  The band opener: a 3px ink rule across the top of a major section. The only
-  heavy horizontal line in the system, so it is what tells the eye "new chapter"
-  without a number or a card.
-*/
-@utility band {
-  @apply border-t-[3px] border-fg;
+.go:hover svg {
+  transform: translateX(3px);
 }
 
-/*
-  A band filled with the accent. White type, blue ground, full bleed. Used two
-  or three times on the site and nowhere else. This is the single element that
-  makes the page look designed rather than themed.
-*/
-@utility band-accent {
-  @apply bg-accent text-accent-fg;
-
-  & a:not([data-plain]) {
-    @apply text-accent-fg;
-  }
+.go:hover svg.up {
+  transform: translate(2px, -2px);
 }
 
-/* Long-form article typography */
-@utility prose {
-  @apply text-muted leading-relaxed;
+/* ------------------------------------------------------- pills, chips -- */
 
-  & > :first-child {
-    margin-top: 0;
-  }
-
-  h1,
-  h2,
-  h3,
-  h4 {
-    @apply text-fg scroll-mt-24;
-  }
-
-  h2 {
-    font-family: var(--font-display);
-    font-stretch: 118%;
-    @apply text-3xl font-bold tracking-tight mt-14 mb-4 text-balance;
-  }
-
-  h3 {
-    font-family: var(--font-display);
-    font-stretch: 110%;
-    @apply text-xl font-bold tracking-tight mt-10 mb-3 text-balance;
-  }
-
-  h4 {
-    @apply text-base font-bold tracking-tight mt-8 mb-2;
-  }
-
-  p {
-    @apply my-5 text-pretty;
-  }
-
-  a {
-    @apply text-fg underline decoration-rule underline-offset-4 hover:decoration-accent hover:text-accent;
-  }
-
-  strong {
-    @apply text-fg font-semibold;
-  }
-
-  em {
-    @apply italic;
-  }
-
-  /* Pull quote. The accent rule is the only place colour appears in an
-     article. */
-  blockquote {
-    @apply border-l-[3px] border-accent pl-5 my-8 text-xl leading-snug text-fg;
-  }
-
-  blockquote p {
-    @apply my-2;
-  }
-
-  hr {
-    @apply border-0 border-t border-line my-12;
-  }
-
-  ul {
-    @apply list-disc pl-6 my-5 space-y-2 marker:text-rule;
-  }
-
-  ol {
-    @apply list-decimal pl-6 my-5 space-y-2 marker:text-faint marker:font-mono marker:text-sm;
-  }
-
-  img {
-    @apply my-8 mx-auto border border-line;
-  }
-
-  :not(pre) > code {
-    @apply bg-surface text-fg px-1.5 py-0.5 text-[0.85em] font-mono;
-  }
-
-  /*
-    Shiki code blocks. pr-14 reserves a gutter for the copy button so code never
-    renders underneath it. The theme is dark in both site themes: a code block
-    is a quoted terminal, and re-tinting it per theme would mean shipping two
-    Shiki themes for no reading benefit.
-  */
-  pre {
-    @apply border border-border p-4 pr-14 my-7 overflow-x-auto text-sm leading-relaxed;
-  }
-
-  pre code {
-    @apply font-mono;
-    counter-reset: line;
-  }
-
-  table {
-    @apply w-full text-left border-collapse my-7 text-sm block overflow-x-auto md:table;
-  }
-
-  thead {
-    @apply border-b-2 border-fg;
-  }
-
-  th {
-    font-family: var(--font-display);
-    font-stretch: 78%;
-    @apply px-3 py-2.5 text-xs font-bold uppercase tracking-[0.08em] text-fg;
-  }
-
-  td {
-    @apply px-3 py-2.5 border-b border-line;
-  }
-
-  figcaption {
-    @apply text-sm text-faint text-center mt-3;
-  }
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.35rem 0.8rem 0.35rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: var(--shadow-sm);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--text);
 }
 
-/*
-  Theme toggle icons. Both ship in the markup and CSS picks the one that
-  describes what clicking does: moon while the page is light, sun while it is
-  dark. Global rather than scoped to the component, because the icons are
-  rendered by <Icon /> and carry no scoping attribute of their own.
-*/
-.theme-icon-light {
-  display: none;
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  padding: 0;
+  list-style: none;
 }
 
-:root[data-theme="dark"] .theme-icon-dark {
-  display: none;
+.chips li {
+  padding: 0.15rem 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg-2);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  line-height: 1.6;
+  color: var(--muted);
+  white-space: nowrap;
 }
 
-:root[data-theme="dark"] .theme-icon-light {
-  display: inline;
+.chips--accent li {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--accent-text);
 }
 
-/* Permalink injected beside each article heading */
-.heading-anchor {
-  @apply ml-2 align-middle text-[0.6em] font-normal text-faint no-underline opacity-0 transition hover:text-accent focus-visible:opacity-100;
+/* -------------------------------------------------------------- cards -- */
+
+.card {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  box-shadow: var(--shadow-sm);
+}
+
+.card--link {
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s var(--ease);
+}
+
+.card--link:hover {
+  border-color: var(--line-2);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+/* The card's main link covers the whole card; other links sit above it. */
+.stretch::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+
+.card--link :is(a, button):not(.stretch) {
+  position: relative;
+  z-index: 2;
+}
+
+/* A product screenshot: the image, a hairline edge and a soft shadow. */
+.shot {
+  overflow: hidden;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--shadow-lg);
+}
+
+.shot img {
+  width: 100%;
+}
+
+/* -------------------------------------------------------------- prose -- */
+
+.prose {
+  font-size: 1.0625rem;
+  line-height: 1.75;
+}
+
+/* Text holds a reading measure; diagrams and figures may use the column. */
+.prose > * {
+  max-width: var(--measure);
+}
+
+.prose > :is(figure.diagram, figure.screen) {
+  max-width: none;
+}
+
+.prose > * + * {
+  margin-top: 1.15em;
+}
+
+.prose h2 {
+  margin-top: 2.4em;
+  font-size: 1.625rem;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+.prose h3 {
+  margin-top: 2em;
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+
+.prose h2 + *,
+.prose h3 + * {
+  margin-top: 0.75em;
+}
+
+.prose h2[id],
+.prose h3[id] {
+  position: relative;
+}
+
+.prose .heading-anchor {
+  margin-left: 0.4em;
+  font-weight: 400;
+  color: var(--faint);
+  text-decoration: none;
+  opacity: 0;
 }
 
 .prose h2:hover .heading-anchor,
-.prose h3:hover .heading-anchor {
-  @apply opacity-100;
+.prose h3:hover .heading-anchor,
+.prose .heading-anchor:focus-visible {
+  opacity: 1;
 }
 
-@media (hover: none) {
-  .heading-anchor {
-    @apply opacity-60;
+.prose a {
+  color: var(--accent-text);
+  text-decoration-color: var(--accent-line);
+}
+
+.prose a:hover {
+  text-decoration-color: currentColor;
+}
+
+.prose strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.35em;
+}
+
+.prose li + li {
+  margin-top: 0.4em;
+}
+
+.prose li::marker {
+  color: var(--faint);
+}
+
+.prose blockquote {
+  padding: 0.25em 0 0.25em 1.1em;
+  border-left: 3px solid var(--accent);
+  color: var(--muted);
+}
+
+.prose :not(pre) > code {
+  padding: 0.12em 0.36em;
+  border: 1px solid var(--line);
+  border-radius: 0.3rem;
+  background: var(--bg-2);
+  font-family: var(--mono);
+  font-size: 0.85em;
+  white-space: break-spaces;
+}
+
+.prose table {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.prose th,
+.prose td {
+  padding: 0.6rem 1rem 0.6rem 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.prose th {
+  font-weight: 600;
+  color: var(--ink);
+  border-bottom-color: var(--line-2);
+}
+
+/* Row labels in comparison tables (plugins/rehype-table-row-headers.mjs). */
+.prose tbody th {
+  border-bottom-color: var(--line);
+}
+
+.prose hr {
+  margin-block: 2.5em;
+}
+
+.prose img,
+.prose figure {
+  margin-block: 2em;
+}
+
+/* --------------------------------------------------------------- code -- */
+
+/*
+  Shiki writes both themes as CSS variables and no inline colour
+  (defaultColor: false), so the active theme is picked here.
+*/
+.astro-code,
+.astro-code span {
+  color: var(--shiki-light);
+}
+
+:root[data-theme="dark"] .astro-code,
+:root[data-theme="dark"] .astro-code span {
+  color: var(--shiki-dark);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .astro-code,
+  :root:not([data-theme]) .astro-code span {
+    color: var(--shiki-dark);
   }
 }
 
-/* Copy-to-clipboard button injected into code blocks */
+.prose pre,
+pre.astro-code {
+  position: relative;
+  overflow-x: auto;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--code-bg) !important;
+  font-family: var(--mono);
+  font-size: 0.84rem;
+  line-height: 1.7;
+  tab-size: 4;
+}
+
+pre code {
+  font-family: inherit;
+}
+
 .code-block {
   position: relative;
 }
 
-/* Opaque, not translucent: a long line scrolling past must be hidden by the
-   button, not visible through it. */
+.code-block + * {
+  margin-top: 1.15em;
+}
+
 .copy-button {
-  @apply absolute right-2 top-2 z-10 inline-flex size-8 items-center justify-center border border-border bg-surface text-faint opacity-100 transition hover:text-fg focus-visible:opacity-100 md:opacity-0;
-}
-
-.code-block:hover .copy-button {
-  @apply md:opacity-100;
-}
-
-.copy-button.copied {
-  @apply text-accent;
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  background: var(--card);
+  color: var(--muted);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s ease;
 }
 
 .copy-button svg {
-  @apply size-4;
+  width: 1rem;
+  height: 1rem;
 }
 
-/*
-  Region-aware pricing.
-
-  Both rate cards ship in every page and CSS shows one, keyed off the
-  data-region attribute the inline head script sets before first paint.
-
-  India is the default: no attribute, no JS and every crawler get the INR card,
-  because India is the market being sold to first. "intl" is the detected case
-  and the only value ever written.
-
-  Inline and block variants exist because a swapped price is usually a <span>
-  inside a sentence and a swapped FAQ is a whole element. Setting `display:
-  inline` on a block would collapse it.
-*/
-.r-intl {
-  display: none;
+.code-block:hover .copy-button,
+.copy-button:focus-visible,
+.copy-button.copied {
+  opacity: 1;
 }
 
-:root[data-region="intl"] .r-in {
-  display: none;
+@media (hover: none) {
+  .copy-button {
+    opacity: 1;
+  }
 }
 
-:root[data-region="intl"] .r-intl {
-  display: inline;
+/* ------------------------------------------------------------ figures -- */
+
+.screen {
+  margin-block: 2.25rem;
 }
 
-.r-intl-b {
-  display: none;
+.screen figcaption,
+.diagram figcaption {
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--muted);
 }
 
-:root[data-region="intl"] .r-in-b {
-  display: none;
+/* ----------------------------------------------------------- diagrams -- */
+
+.diagram {
+  margin-block: 2.25rem;
 }
 
-:root[data-region="intl"] .r-intl-b {
-  display: revert;
+.diagram__scroll {
+  overflow-x: auto;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-2);
 }
 
-/* Region toggle. The active side is filled, so which card you are reading is
-   readable at a glance rather than inferred from the currency symbol. */
-.region-btn {
-  @apply px-2.5 py-1 font-mono text-xs text-faint transition-colors hover:text-fg;
+.diagram svg {
+  min-width: 40rem;
+  width: 100%;
+  height: auto;
+  color: var(--muted);
 }
 
-/* Driven off the root attribute alone, never off aria-pressed: the attribute is
-   set before first paint, while aria-pressed is written by the component script
-   and would leave both sides looking inactive until it runs. */
-:root:not([data-region="intl"]) .region-btn[data-region-set="in"],
-:root[data-region="intl"] .region-btn[data-region-set="intl"] {
-  @apply bg-fg text-bg;
+.d-box {
+  fill: var(--card);
+  stroke: var(--line-2);
+  stroke-width: 1;
+}
+
+.d-box--strong {
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.d-band {
+  fill: var(--bg);
+  stroke: var(--line);
+}
+
+.d-name {
+  fill: var(--ink);
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.d-text {
+  fill: var(--muted);
+  font-family: var(--mono);
+  font-size: 11.5px;
+}
+
+.d-label {
+  fill: var(--faint);
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+.d-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.25;
+}
+
+.d-dash {
+  stroke-dasharray: 4 4;
+}
+
+.d-live {
+  fill: var(--ok);
+}
+
+/* -------------------------------------------------------------- print -- */
+
+@media print {
+  :root {
+    --bg: #fff;
+    --bg-2: #fff;
+    --card: #fff;
+    --ink: #000;
+    --text: #111;
+    --muted: #333;
+    --faint: #555;
+    --shadow-sm: none;
+    --shadow-md: none;
+    --shadow-lg: none;
+  }
+
+  .no-print,
+  .site-header,
+  .site-footer {
+    display: none !important;
+  }
 }

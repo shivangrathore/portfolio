@@ -3,18 +3,18 @@ import fs from "node:fs";
 import path from "node:path";
 import { defineConfig } from "astro/config";
 import mdx from "@astrojs/mdx";
-import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
-import tailwindcss from "@tailwindcss/vite";
 import { remarkReadingTime } from "./plugins/remark-reading-time.mjs";
+import { rehypeTableRowHeaders } from "./plugins/rehype-table-row-headers.mjs";
+import { shikiContrast } from "./plugins/shiki-contrast.mjs";
 
-// Last-modified dates for content pages, read straight from the frontmatter so
-// the sitemap reports when a post actually changed rather than when it built.
+// Last-modified dates for content pages, read from frontmatter, so the sitemap
+// reports when a page changed rather than when the site was last built.
 function contentLastmod() {
   const map = {};
   for (const [dir, base] of [
     ["src/content/blog", "/blog"],
-    ["src/content/case-studies", "/case-studies"],
+    ["src/content/case-studies", "/work"],
   ]) {
     if (!fs.existsSync(dir)) continue;
     for (const file of fs.readdirSync(dir)) {
@@ -31,56 +31,59 @@ function contentLastmod() {
 
 const LASTMOD = contentLastmod();
 
-// Sections crawlers should revisit most often, and how important each is
-// relative to the rest of the site.
 const PRIORITY = [
   [/^\/$/, 1.0, "weekly"],
-  [/^\/(services|contact)\/$/, 0.9, "monthly"],
-  // Buyer-intent landing pages: the entry points for search, so they rank
-  // alongside /services rather than below the blog.
-  [/^\/hire\/.+/, 0.9, "monthly"],
-  [/^\/hire\/$/, 0.8, "monthly"],
-  [/^\/(work|blog|case-studies)\/$/, 0.9, "weekly"],
-  [/^\/about\/$/, 0.7, "monthly"],
-  [/^\/(blog|case-studies)\/.+/, 0.8, "monthly"],
+  [/^\/(work|blog)\/$/, 0.9, "weekly"],
+  [/^\/work\/.+/, 0.9, "monthly"],
+  [/^\/about\/$/, 0.8, "monthly"],
+  [/^\/blog\/.+/, 0.7, "monthly"],
 ];
+
+/*
+  v6 removed the freelance pages (/services, /hire/*, /contact), moved case
+  studies from /case-studies/* to /work/*, and dropped the posts written for
+  founders buying freelance work. Every old URL that was ever public lands
+  somewhere useful instead of on a 404.
+*/
+const HIRE_SLUGS = [
+  "ai-engineer",
+  "backend-optimization",
+  "go-developer",
+  "python-developer",
+  "mvp-developer",
+  "nextjs-developer",
+];
+
+const redirects = {
+  "/resume/": "/resume.pdf",
+  "/services/": "/",
+  "/hire/": "/",
+  ...Object.fromEntries(HIRE_SLUGS.map((s) => [`/hire/${s}/`, "/"])),
+  "/contact/": "/#contact",
+  "/case-studies/": "/work/",
+  "/case-studies/hauldrive/": "/work/hauldrive/",
+  "/case-studies/finalist/": "/work/finalist/",
+  "/blog/infinite-scroll-react-js/": "/blog/",
+  "/blog/freelancer-agency-or-first-hire/": "/blog/",
+  "/blog/judging-a-developer-when-youre-not-technical/": "/blog/",
+  "/blog/what-an-mvp-costs-in-india/": "/blog/",
+};
 
 // https://astro.build/config
 export default defineConfig({
   site: "https://shivangrathore.com",
-  // Canonicals and the sitemap have always emitted a trailing slash, while
-  // every internal href omitted one, so every link on the site and every
-  // crawl hop paid a 301. Declaring it here makes the dev server behave like
-  // production, so the mismatch cannot come back silently.
   trailingSlash: "always",
-  /*
-    Retired posts.
-
-    infinite-scroll-react-js was a 523-word React tutorial from 2024. It was
-    the most-visited page on the site and the least useful: it brought
-    developers looking for a snippet, none of whom were ever going to hire
-    anyone, and its thinness dragged on the quality signal for everything
-    else. Deleting it outright would strand whatever links point at it, so it
-    redirects to the index instead.
-
-    Astro emits these as meta-refresh pages on a static host, which Google
-    follows and treats as a permanent redirect. Good enough for a page whose
-    traffic is being deliberately given up.
-  */
-  redirects: {
-    "/blog/infinite-scroll-react-js/": "/blog/",
-  },
+  redirects,
+  devToolbar: { enabled: false },
   build: {
-    // One stylesheet, ~7KB over the wire, needed before anything paints.
-    // Inlining it trades a little repeat-visit caching for one fewer round
-    // trip on the first view, which is the view that decides whether someone
-    // on mobile data stays.
+    // One small stylesheet, needed before anything paints: inline it and save
+    // the round trip on the first view.
     inlineStylesheets: "always",
   },
   integrations: [
     mdx(),
-    react(),
     sitemap({
+      filter: (page) => !Object.keys(redirects).some((from) => page.endsWith(from)),
       serialize(item) {
         const pathname = new URL(item.url).pathname;
         const rule = PRIORITY.find(([re]) => re.test(pathname));
@@ -94,14 +97,18 @@ export default defineConfig({
       },
     }),
   ],
-  vite: {
-    plugins: [tailwindcss()],
-  },
   markdown: {
     remarkPlugins: [remarkReadingTime],
+    rehypePlugins: [rehypeTableRowHeaders],
     shikiConfig: {
-      theme: "tokyo-night",
+      // Both themes are emitted as CSS variables and global.css picks one,
+      // so code follows the page between light and dark.
+      themes: { light: "vitesse-light", dark: "vitesse-dark" },
+      defaultColor: false,
       wrap: false,
+      // Raise token colours to 4.5:1 on --code-bg (light and dark) without
+      // changing their hue.
+      transformers: [shikiContrast({ light: "#fafafa", dark: "#0e0e11" })],
     },
   },
 });

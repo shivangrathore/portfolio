@@ -1,55 +1,37 @@
 /**
- * Per-page Open Graph cards, rendered at build time.
+ * Open Graph cards, one per page, rendered at build time.
  *
- * Every page used to share one static `/og.png`, so four different posts
- * pasted into LinkedIn looked like the same link. These generate a card per
- * page carrying its own title, which is the difference between a link that
- * gets clicked and one that looks like a repost.
+ * A link pasted into LinkedIn, Slack or WhatsApp is often the first thing a
+ * recruiter sees of the site, so every page gets its own card with its own
+ * title instead of one shared image. satori lays the card out as SVG and resvg
+ * rasterises it; none of this ships to the browser.
  *
- * satori draws the layout as SVG, resvg rasterises it. Both run only during
- * the build: nothing here ships to the browser.
+ * The colours are the dark theme's tokens. satori has no CSS variables, so
+ * they are copied here and must move with global.css.
  */
 import fs from "node:fs";
 import path from "node:path";
 import satori from "satori";
 import { Resvg } from "@resvg/resvg-js";
 import { getCollection } from "astro:content";
-import { landings } from "./landings";
+import { LOCATION, NOTICE, ROLE } from "./site";
 
-// Hex equivalents of the dark oklch values in global.css, converted rather than
-// eyeballed. These must be re-derived whenever the palette moves: a share card
-// in last season's accent colour is worse than no card, because it is the first
-// thing anyone sees of the site and it says the site is unmaintained.
-// satori has no oklch
-// support, so these are converted once here and must be updated together.
-//
-// The card is always dark, whichever theme the visitor is using: a share card
-// is pasted onto someone else's timeline, not onto this site, and the dark
-// version is the one that holds up as a thumbnail on both.
-const COLOR = {
-  bg: "#0b0c10",
-  surface: "#15171b",
-  border: "#3d4046",
-  fg: "#f6f7f8",
-  muted: "#a6a9b0",
-  faint: "#81858c",
-  accent: "#2f6eff",
+const C = {
+  bg: "#09090b",
+  ink: "#fafafa",
+  text: "#d4d4d8",
+  muted: "#a1a1aa",
+  faint: "#71717a",
+  line: "#232328",
 };
 
-const FONT_DIR = path.join(process.cwd(), "src/assets/fonts");
+const FONT_DIR = path.join(process.cwd(), "src/assets/fonts/og");
+const font = (file: string) => fs.readFileSync(path.join(FONT_DIR, file));
 const fonts = [
-  {
-    name: "Archivo",
-    data: fs.readFileSync(path.join(FONT_DIR, "Archivo-Regular.ttf")),
-    weight: 400 as const,
-    style: "normal" as const,
-  },
-  {
-    name: "Archivo",
-    data: fs.readFileSync(path.join(FONT_DIR, "Archivo-Bold.ttf")),
-    weight: 700 as const,
-    style: "normal" as const,
-  },
+  { name: "Geist", data: font("geist-latin-400-normal.woff"), weight: 400 as const, style: "normal" as const },
+  { name: "Geist", data: font("geist-latin-600-normal.woff"), weight: 600 as const, style: "normal" as const },
+  { name: "Geist Mono", data: font("geist-mono-latin-400-normal.woff"), weight: 400 as const, style: "normal" as const },
+  { name: "Geist Mono", data: font("geist-mono-latin-500-normal.woff"), weight: 500 as const, style: "normal" as const },
 ];
 
 export type OgCard = {
@@ -58,123 +40,103 @@ export type OgCard = {
   eyebrow: string;
   title: string;
   subtitle: string;
-  /** Bottom-right line. Defaults to the core stack. */
-  stack?: string;
 };
 
 /** satori draws no ellipsis of its own, so long text is cut before layout. */
 function clamp(text: string, max: number) {
   const clean = text.replace(/\s+/g, " ").trim();
   if (clean.length <= max) return clean;
-  return clean.slice(0, clean.lastIndexOf(" ", max - 1)).trimEnd() + "...";
+  return clean.slice(0, clean.lastIndexOf(" ", max - 1)).trimEnd() + "…";
 }
 
-/**
- * satori takes React elements, but plain objects of the same shape work and
- * keep this file out of the JSX pipeline entirely.
- */
+/** Plain objects in the shape satori expects, so this file needs no JSX. */
 const el = (type: string, style: Record<string, unknown>, children?: unknown) => ({
   type,
   props: { style, children },
 });
 
+const layer = (style: Record<string, unknown>) =>
+  el("div", { position: "absolute", top: 0, left: 0, width: 1200, height: 630, ...style });
+
 function card(data: OgCard) {
+  const title = clamp(data.title, 90);
+  const size = title.length > 60 ? 60 : title.length > 36 ? 70 : 82;
+
   return el(
     "div",
     {
+      position: "relative",
       display: "flex",
-      flexDirection: "column",
       width: "100%",
       height: "100%",
-      backgroundColor: COLOR.bg,
-      padding: "72px",
-      fontFamily: "Archivo",
+      backgroundColor: C.bg,
+      fontFamily: "Geist",
+      color: C.ink,
     },
     [
-      // Accent rule along the top, the one piece of brand at thumbnail size.
-      el("div", {
-        position: "absolute",
-        top: 0,
-        left: 0,
-        width: 1200,
-        height: 10,
-        backgroundColor: COLOR.accent,
+      // The site's blue, soft in the top corner.
+      layer({
+        backgroundImage:
+          "radial-gradient(circle at 100% 0%, rgba(59,130,246,0.32) 0%, rgba(59,130,246,0) 45%)",
       }),
-      // Eyebrow
-      el("div", { display: "flex", alignItems: "center", gap: 14 }, [
-        el("div", {
-          width: 14,
-          height: 14,
-          borderRadius: 999,
-          backgroundColor: COLOR.accent,
-        }),
-        el(
-          "div",
-          {
-            fontSize: 24,
-            fontWeight: 700,
-            letterSpacing: 3,
-            textTransform: "uppercase",
-            color: COLOR.accent,
-          },
-          clamp(data.eyebrow, 40),
-        ),
-      ]),
-      // Title and subtitle, centred in the space between eyebrow and footer so
-      // a short title does not leave a hole halfway down the card.
       el(
         "div",
         {
+          position: "relative",
           display: "flex",
           flexDirection: "column",
-          flexGrow: 1,
-          justifyContent: "center",
-          paddingBottom: 24,
+          width: "100%",
+          height: "100%",
+          padding: "60px 72px 56px",
         },
         [
+          el("div", { display: "flex", justifyContent: "space-between", alignItems: "center" }, [
+            el("div", { fontSize: 32, fontWeight: 600, letterSpacing: -0.6 }, "Shivang Rathore"),
+            el(
+              "div",
+              { fontFamily: "Geist Mono", fontSize: 21, color: C.faint, textTransform: "uppercase", letterSpacing: 1.5 },
+              clamp(data.eyebrow, 40),
+            ),
+          ]),
+          el(
+            "div",
+            { display: "flex", flexDirection: "column", flexGrow: 1, justifyContent: "center" },
+            [
+              el(
+                "div",
+                {
+                  fontSize: size,
+                  fontWeight: 600,
+                  letterSpacing: -size * 0.04,
+                  lineHeight: 1.05,
+                  maxWidth: 1000,
+                  textWrap: "balance",
+                },
+                title,
+              ),
+              el(
+                "div",
+                { marginTop: 28, fontSize: 28, lineHeight: 1.45, color: C.muted, maxWidth: 980 },
+                clamp(data.subtitle, 170),
+              ),
+            ],
+          ),
           el(
             "div",
             {
-              fontSize: data.title.length > 55 ? 58 : 68,
-              fontWeight: 700,
-              letterSpacing: -1.5,
-              lineHeight: 1.12,
-              color: COLOR.fg,
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              paddingTop: 26,
+              borderTop: `1px solid ${C.line}`,
+              fontFamily: "Geist Mono",
+              fontSize: 21,
+              color: C.text,
             },
-            clamp(data.title, 95),
-          ),
-          el(
-            "div",
-            {
-              marginTop: 26,
-              fontSize: 28,
-              lineHeight: 1.45,
-              color: COLOR.muted,
-            },
-            clamp(data.subtitle, 155),
-          ),
-        ],
-      ),
-      // Footer
-      el(
-        "div",
-        {
-          display: "flex",
-          paddingTop: 32,
-          borderTop: `2px solid ${COLOR.border}`,
-          alignItems: "center",
-          justifyContent: "space-between",
-        },
-        [
-          el(
-            "div",
-            { fontSize: 26, fontWeight: 700, color: COLOR.fg },
-            "shivangrathore.com",
-          ),
-          el(
-            "div",
-            { fontSize: 24, color: COLOR.faint },
-            data.stack ?? "Python · TypeScript · Go",
+            [
+              el("div", {}, `${LOCATION} · remote or relocation · ${NOTICE}`),
+              el("div", { color: C.ink, fontWeight: 500 }, "shivangrathore.com"),
+            ],
           ),
         ],
       ),
@@ -183,130 +145,72 @@ function card(data: OgCard) {
 }
 
 export async function renderOgCard(data: OgCard): Promise<Buffer> {
-  const svg = await satori(card(data) as never, {
-    width: 1200,
-    height: 630,
-    fonts,
-  });
-  const png = new Resvg(svg, {
-    fitTo: { mode: "width", value: 1200 },
-    background: COLOR.bg,
-  })
+  const svg = await satori(card(data) as never, { width: 1200, height: 630, fonts });
+  const png = new Resvg(svg, { fitTo: { mode: "width", value: 1200 }, background: C.bg })
     .render()
     .asPng();
   return Buffer.from(png);
 }
 
-/** Pages with no collection entry behind them. */
 const STATIC_CARDS: OgCard[] = [
   {
-    // The homepage. It previously fell back to a hand-made /og.png in public/,
-    // which meant every share of the front page carried whatever design was
-    // current the day that file was exported. Generating it from the same
-    // template as every other card is the only way it stays in step.
     route: "home",
-    // Short enough to survive the eyebrow truncation at this card width.
-    eyebrow: "Full stack engineer, India",
-    title: "I build software people use",
+    eyebrow: ROLE.toLowerCase(),
+    title: "I lead backend engineering at Hauldrive and co-founded Finalist",
     subtitle:
-      "TypeScript, React and Next.js on Go, Python and PostgreSQL. A UK fleet-compliance platform, an esports platform with 1,300+ teams, and a Discord bot now in 130K+ servers.",
-  },
-  {
-    route: "services",
-    eyebrow: "Services",
-    title: "What I can build for you",
-    subtitle:
-      "AI features, MVP builds, web apps and backend work in Python, TypeScript and Go. Fixed milestones, published rates, code you own at the end.",
-  },
-  {
-    route: "hire",
-    eyebrow: "Hire me",
-    title: "Three ways people bring me in",
-    subtitle:
-      "What each engagement includes, where I have done it before, and when I am the wrong person for it.",
+      "Go and PostgreSQL services behind TypeScript and Next.js, for a UK fleet-compliance platform and an esports platform used by 1,300+ teams.",
   },
   {
     route: "work",
-    eyebrow: "Work",
-    title: "Products and systems built end to end",
+    eyebrow: "work",
+    title: "Work I can take apart in an interview",
     subtitle:
-      "A live esports tournament platform, a multi-tenant fleet compliance backend, and the smaller builds behind them.",
-  },
-  {
-    route: "case-studies",
-    eyebrow: "Case studies",
-    title: "The problem, the approach, the trade-offs",
-    subtitle:
-      "Longer write-ups of what I built, what it had to survive, and the decisions I would defend in a review.",
+      "A five-service fleet-compliance platform, an esports platform used by 1,300+ teams, and the smaller builds around them.",
   },
   {
     route: "blog",
-    eyebrow: "Blog",
-    title: "Notes on backends that have to hold up",
+    eyebrow: "writing",
+    title: "Notes from building production backends",
     subtitle:
-      "Auth, permissions, multi-tenancy and systems work, written from things that shipped rather than things I read about.",
+      "Architecture, auth, data modelling and billing, written from systems that shipped and the bugs they shipped with.",
   },
   {
     route: "about",
-    eyebrow: "About",
-    title: "Shivang Rathore",
+    eyebrow: "about",
+    title: "Building software since 2019",
     subtitle:
-      "Full stack engineer in India, building software since 2019. TypeScript and React on the front, Go, Python and PostgreSQL behind it.",
-  },
-  {
-    route: "contact",
-    eyebrow: "Start a project",
-    title: "Tell me what you are building",
-    subtitle:
-      "The problem, the deadline and roughly the budget. Reply within 24 hours, and an honest answer on whether I am the right person.",
+      "From a Discord bot that now runs in 130K+ servers under its current owner, to leading backend engineering on a UK fleet-compliance platform.",
   },
 ];
 
 let cached: OgCard[] | undefined;
 
-/** Every route that has a generated card. Memoised: the build asks often. */
 export async function ogCards(): Promise<OgCard[]> {
   if (cached) return cached;
-
   const live = <T extends { data: { draft: boolean } }>(items: T[]) =>
     import.meta.env.DEV ? items : items.filter((i) => !i.data.draft);
 
   const posts = live(await getCollection("blog")).map((post) => ({
     route: `blog/${post.id}`,
-    eyebrow: "Blog",
+    eyebrow: post.data.topic ? `writing · ${post.data.topic.toLowerCase()}` : "writing",
     title: post.data.title,
     subtitle: post.data.description,
-    stack: post.data.tags.slice(0, 3).join(" · ") || undefined,
   }));
 
   const studies = live(await getCollection("caseStudies")).map((study) => ({
-    route: `case-studies/${study.id}`,
-    eyebrow: "Case study",
+    route: `work/${study.id}`,
+    eyebrow: `case study · ${study.data.name.toLowerCase()}`,
     title: study.data.title,
     subtitle: study.data.description,
-    stack: study.data.stack.slice(0, 3).join(" · ") || undefined,
   }));
 
-  const hire = landings.map((landing) => ({
-    route: `hire/${landing.slug}`,
-    eyebrow: landing.eyebrow,
-    title: landing.heading,
-    subtitle: landing.metaDescription,
-    stack: landing.stack,
-  }));
-
-  cached = [...STATIC_CARDS, ...hire, ...posts, ...studies];
+  cached = [...STATIC_CARDS, ...posts, ...studies];
   return cached;
 }
 
-/**
- * The card for a page, or undefined when it has none and should fall back to
- * the static `/og.png` (404 only, now that the homepage has its own).
- */
-export async function ogImageFor(pathname: string): Promise<string | undefined> {
-  // "" is the homepage, which is stored under "home" because an empty route
-  // cannot be a filename.
+/** The card for a page, falling back to the homepage card. */
+export async function ogImageFor(pathname: string): Promise<string> {
   const route = pathname.replace(/^\/+|\/+$/g, "") || "home";
   const cards = await ogCards();
-  return cards.some((c) => c.route === route) ? `/og/${route}.png` : undefined;
+  return cards.some((c) => c.route === route) ? `/og/${route}.png` : "/og/home.png";
 }

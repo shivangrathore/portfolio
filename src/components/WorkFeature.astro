@@ -1,0 +1,194 @@
+---
+import Icon from "@/components/Icon.astro";
+import Shot from "@/components/Shot.astro";
+import type { Feature } from "@/lib/work";
+
+interface Props {
+  item: Feature;
+  /** Puts the screenshot on the right. */
+  flip?: boolean;
+}
+
+const { item, flip = false } = Astro.props;
+const id = `work-${item.name.toLowerCase()}`;
+---
+
+<article class:list={["feature", { "feature--flip": flip }]} aria-labelledby={id}>
+  <figure class="feature__figure">
+    <div class="feature__visual" data-tone={item.tone}>
+      <Shot
+        src={item.image}
+        alt={item.alt}
+        sizes="(min-width: 72rem) 40rem, (min-width: 64rem) 55vw, 92vw"
+      />
+    </div>
+    <figcaption class="mono">{item.caption}</figcaption>
+  </figure>
+
+  <div class="feature__body">
+    <p class="feature__meta mono">
+      <span>{item.role}</span>
+      <span aria-hidden="true">·</span>
+      <span>{item.period}</span>
+    </p>
+    <h3 class="feature__name" id={id}>{item.name}</h3>
+    <p class="feature__what">{item.what}</p>
+    <p class="feature__summary">{item.summary}</p>
+    <p class="feature__built">{item.built}</p>
+
+    <ul class="chips" aria-label="Stack">
+      {item.stack.map((s) => <li>{s}</li>)}
+    </ul>
+
+    <div class="feature__links">
+      {
+        item.caseStudy && (
+          <a class="btn btn--primary btn--sm" href={item.caseStudy}>
+            Read the case study
+            <Icon name="arrow-right" />
+          </a>
+        )
+      }
+      <a class="btn btn--secondary btn--sm" href={item.url} target="_blank" rel="noopener">
+        {item.host}
+        <Icon name="arrow-up-right" />
+      </a>
+    </div>
+  </div>
+</article>
+
+<style>
+  .feature {
+    display: grid;
+    gap: 2rem;
+    align-items: center;
+  }
+
+  @media (min-width: 64rem) {
+    .feature {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: 4rem;
+    }
+
+    .feature--flip {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    }
+
+    .feature--flip .feature__figure {
+      order: 2;
+    }
+  }
+
+  .feature__figure figcaption {
+    margin-top: 0.75rem;
+    font-size: 0.75rem;
+    color: var(--faint);
+  }
+
+  .feature__visual {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(1.25rem, 0.75rem + 2.5vw, 2.75rem) clamp(1.25rem, 0.75rem + 3vw, 3rem) 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+  }
+
+  /* The bottom of the screenshot runs off the panel. */
+  .feature__visual :global(.shot) {
+    margin-bottom: -9%;
+    transition: transform 0.4s var(--ease);
+  }
+
+  .feature:hover .feature__visual :global(.shot) {
+    transform: translateY(-4px);
+  }
+
+  .feature__visual[data-tone="blue"] {
+    background:
+      radial-gradient(90% 80% at 0% 0%, rgb(255 255 255 / 0.7), transparent 60%),
+      linear-gradient(155deg, #eaf1ff 0%, #d6e4ff 55%, #c7d7fe 100%);
+  }
+
+  :global(:root[data-theme="dark"]) .feature__visual[data-tone="blue"] {
+    background:
+      radial-gradient(90% 80% at 0% 0%, rgb(59 130 246 / 0.22), transparent 60%),
+      linear-gradient(155deg, #0f1a33 0%, #0b1224 60%, #0a0f1c 100%);
+    border-color: #1c2740;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme="light"])) .feature__visual[data-tone="blue"] {
+      background:
+        radial-gradient(90% 80% at 0% 0%, rgb(59 130 246 / 0.22), transparent 60%),
+        linear-gradient(155deg, #0f1a33 0%, #0b1224 60%, #0a0f1c 100%);
+      border-color: #1c2740;
+    }
+  }
+
+  /* Finalist's own colours: near-black with its lime. Dark in both themes. */
+  .feature__visual[data-tone="lime"] {
+    background:
+      radial-gradient(80% 70% at 100% 0%, rgb(190 242 100 / 0.22), transparent 60%),
+      linear-gradient(160deg, #15170f 0%, #0c0d0a 100%);
+    border-color: #23261b;
+  }
+
+  .feature__visual[data-tone="lime"] :global(.shot) {
+    border-color: #2b2f22;
+  }
+
+  .feature__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.55rem;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  @media (max-width: 30rem) {
+    .feature__meta {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.2rem;
+    }
+
+    .feature__meta [aria-hidden="true"] {
+      display: none;
+    }
+  }
+
+  .feature__name {
+    margin-top: 0.9rem;
+    font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+    letter-spacing: -0.035em;
+  }
+
+  .feature__what {
+    margin-top: 0.35rem;
+    font-size: 1.0625rem;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .feature__summary {
+    margin-top: 0.9rem;
+    color: var(--text);
+  }
+
+  .feature__built {
+    margin-top: 0.75rem;
+    color: var(--muted);
+  }
+
+  .chips {
+    margin-top: 1.25rem;
+  }
+
+  .feature__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1.5rem;
+  }
+</style>

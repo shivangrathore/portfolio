@@ -1,9 +1,11 @@
 ---
-title: "I Put Permissions in the JWT, Then Took Them Out"
+title: "I put permissions in the JWT, then took them out"
 description: "Permission claims bought me zero-I/O authorization for a year. Splitting one backend into five services is what finally made them indefensible."
 pubDate: "2026-05-26"
 updatedDate: "2026-09-14"
 tags: ["Backend", "Authentication", "Authorization", "JWT", "Security"]
+topic: "Auth and multi-tenancy"
+featured: true
 ---
 
 Decision 14 in our log says permissions live in the access token. Decision 38, written about ten months later, says they do not, and that decision 14 was wrong once there was more than one service reading the token.
@@ -107,4 +109,4 @@ That part did not change when the architecture did, and I do not expect it ever 
 
 ---
 
-Part of a series on the same auth stack. Before this: [Refresh Tokens With JWT](/blog/refresh-tokens-with-jwt/), which builds the session model assumed throughout. After it: [One Backend, Multiple Products](/blog/one-backend-multiple-products/), which is the architecture this post eventually outgrew.
+Part of a series on the same auth stack. Before this: [Refresh tokens with JWT](/blog/refresh-tokens-with-jwt/), which builds the session model assumed throughout. After it: [One backend, multiple products](/blog/one-backend-multiple-products/), which is the architecture this post eventually outgrew.

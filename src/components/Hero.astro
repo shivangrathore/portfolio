@@ -1,0 +1,252 @@
+---
+/**
+ * Homepage hero: the name leads, a real photo sits beside it, and the four
+ * things a recruiter filters on sit under the buttons as labelled facts. The
+ * production numbers follow in a band. Modelled on the photo-led sites from
+ * the research: addyosmani, mdazlaanzubair, whoisnnamdi.
+ */
+import Icon from "@/components/Icon.astro";
+import Portrait from "@/components/Portrait.astro";
+import StatsBand from "@/components/StatsBand.astro";
+import {
+  NAME,
+  ROLE,
+  EMAIL,
+  GITHUB_URL,
+  LINKEDIN_URL,
+  RESUME_URL,
+  LOCATION,
+  NOTICE,
+} from "@/lib/site";
+import { experience } from "@/lib/resume";
+
+const now = experience.find((r) => r.org === "Hauldrive")!;
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap hero__grid">
+    <div class="hero__main">
+      <h1 class="hero__name" id="hero-title">{NAME}</h1>
+      <p class="hero__role">{ROLE}</p>
+      <p class="hero__lead">
+        I lead backend engineering at <a
+          href="https://hauldrive.com"
+          target="_blank"
+          rel="noopener">Hauldrive</a
+        >, a UK <span class="nowrap">fleet-compliance</span> platform where a bug means a wrong invoice or a failed audit. I
+        also <span class="nowrap">co-founded</span> <a href="https://finalist.live" target="_blank" rel="noopener">Finalist</a>,
+        an esports platform.
+      </p>
+
+      <div class="hero__cta">
+        <a class="btn btn--primary btn--lg" href={RESUME_URL} target="_blank" rel="noopener">
+          Download resume
+          <Icon name="download" />
+        </a>
+        <a class="btn btn--secondary btn--lg" href={`mailto:${EMAIL}`}>
+          <Icon name="mail" />
+          Email me
+        </a>
+        <span class="hero__profiles">
+          <a class="icon-btn" href={GITHUB_URL} target="_blank" rel="noopener me" aria-label="GitHub">
+            <Icon name="github" />
+          </a>
+          <a
+            class="icon-btn"
+            href={LINKEDIN_URL}
+            target="_blank"
+            rel="noopener me"
+            aria-label="LinkedIn"
+          >
+            <Icon name="linkedin" />
+          </a>
+        </span>
+      </div>
+
+      <dl class="facts">
+        <div>
+          <dt>Now</dt>
+          <dd>{now.title}, Hauldrive</dd>
+        </div>
+        <div>
+          <dt>Looking for</dt>
+          <dd>A full-time backend or full stack role</dd>
+        </div>
+        <div>
+          <dt>Based in</dt>
+          <dd>{LOCATION}, open to remote or relocation</dd>
+        </div>
+        <div>
+          <dt>Can start</dt>
+          <dd>After {NOTICE}</dd>
+        </div>
+      </dl>
+    </div>
+
+    <div class="photo">
+      <Portrait
+        class="photo__img"
+        width={460}
+        sizes="(min-width: 64rem) 23rem, 6.5rem"
+        loading="eager"
+        fetchpriority="high"
+      />
+    </div>
+  </div>
+
+  <div class="wrap hero__stats">
+    <StatsBand />
+  </div>
+</section>
+
+<style>
+  .hero {
+    padding-block: clamp(2.75rem, 1.75rem + 4vw, 5.5rem) clamp(3rem, 2rem + 3vw, 4.5rem);
+  }
+
+  .hero__grid {
+    display: grid;
+    gap: 1.75rem;
+  }
+
+  @media (min-width: 64rem) {
+    .hero__grid {
+      grid-template-columns: minmax(0, 1fr) 23rem;
+      gap: 5rem;
+      align-items: center;
+    }
+  }
+
+  .hero__name {
+    font-size: clamp(2.6rem, 1.4rem + 5.2vw, 5.5rem);
+    font-weight: 600;
+    letter-spacing: -0.055em;
+    line-height: 0.98;
+    color: var(--ink);
+  }
+
+  .hero__role {
+    margin-top: 0.9rem;
+    font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+    color: var(--accent-text);
+  }
+
+  .hero__lead {
+    margin-top: 1.25rem;
+    max-width: 36rem;
+    text-wrap: pretty;
+    font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem);
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  .hero__lead a {
+    color: var(--ink);
+    font-weight: 500;
+    text-decoration-color: var(--line-2);
+  }
+
+  .hero__lead a:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .hero__cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+    margin-top: 2rem;
+  }
+
+  .hero__profiles {
+    display: inline-flex;
+    gap: 0.4rem;
+    margin-left: 0.25rem;
+  }
+
+  .icon-btn {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 0.625rem;
+    color: var(--muted);
+    transition:
+      color 0.15s ease,
+      background-color 0.15s ease;
+  }
+
+  .icon-btn:hover {
+    color: var(--ink);
+    background: var(--bg-2);
+  }
+
+  .icon-btn :global(svg) {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .facts {
+    display: grid;
+    gap: 1rem 2.5rem;
+    max-width: 42rem;
+    margin-top: 2.25rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+
+  @media (min-width: 40rem) {
+    .facts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .facts dt {
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  .facts dd {
+    margin-top: 0.1rem;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--ink);
+  }
+
+  /* -------------------------------------------------------------- photo -- */
+
+  .photo {
+    order: -1;
+  }
+
+  .photo :global(.photo__img) {
+    display: block;
+    width: 6.5rem;
+    height: 6.5rem;
+    border-radius: var(--radius-lg);
+    object-fit: cover;
+    background: var(--bg-2);
+    box-shadow: var(--shadow-md);
+  }
+
+  @media (min-width: 64rem) {
+    .photo {
+      order: 0;
+    }
+
+    .photo :global(.photo__img) {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-lg);
+    }
+  }
+
+  .hero__stats {
+    margin-top: clamp(3rem, 2rem + 3vw, 4.5rem);
+  }
+</style>

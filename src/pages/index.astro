@@ -1,310 +1,331 @@
 ---
-import { getCollection } from "astro:content";
 import Base from "@/layouts/Base.astro";
-import Section from "@/components/Section.astro";
-import ProjectRow from "@/components/ProjectRow.astro";
-import PostRow from "@/components/PostRow.astro";
-import Button from "@/components/Button.astro";
-import Cta from "@/components/Cta.astro";
-import Timeline from "@/components/Timeline.astro";
-import Icon from "@/components/icons/Icon.astro";
-import Github from "@/components/icons/Github.astro";
-import Linkedin from "@/components/icons/Linkedin.astro";
-import Portrait from "@/components/Portrait.astro";
-import {
-  NAV_ITEMS,
-  RESUME_URL,
-  MAIL_ADDRESS,
-  AVAILABILITY,
-  GITHUB_URL,
-  LINKEDIN_URL,
-} from "@/lib/constants";
-import { evidence } from "@/lib/pitch";
-import { experience } from "@/lib/experience";
+import Icon from "@/components/Icon.astro";
+import Hero from "@/components/Hero.astro";
+import WorkFeature from "@/components/WorkFeature.astro";
+import IncidentCards from "@/components/IncidentCards.astro";
+import PostCards from "@/components/PostCards.astro";
+import ContactCard from "@/components/ContactCard.astro";
+import PokemonCard from "@/components/PokemonCard.astro";
+import { NAME, RESUME_URL, RESUME_BACKEND_URL } from "@/lib/site";
+import { experience, skills, education } from "@/lib/resume";
+import { features } from "@/lib/work";
+import { incidents } from "@/lib/incidents";
+import { getPosts } from "@/lib/content";
 import { abs } from "@/lib/schema";
 
-const isDev = import.meta.env.DEV;
-const visible = <T extends { data: { draft: boolean } }>(items: T[]) =>
-  isDev ? items : items.filter((i) => !i.data.draft);
+const posts = await getPosts();
+const published = posts.filter((p) => !p.data.draft);
+const featured = posts.filter((p) => p.data.featured).slice(0, 4);
 
-const projects = (await getCollection("projects")).sort(
-  (a, b) => b.data.order - a.data.order,
-);
-const featured = projects.filter((p) => p.data.featured).slice(0, 3);
-// The top project carries the section on its own. The rest are rows under it,
-// because three equal-weight entries make a visitor choose where to look.
-const [lead, ...rest] = featured;
+// The homepage shows the incidents that have a write-up first.
+const shownIncidents = [...incidents]
+  .sort((a, b) => Number(Boolean(b.href)) - Number(Boolean(a.href)))
+  .slice(0, 4);
 
-// Posts written to sell freelance work (rates, hiring a freelancer) stay on
-// /blog but not here: on a page a hiring manager reads, they change the subject.
-const CLIENT_TAGS = ["Freelance", "Pricing"];
-const posts = visible(await getCollection("blog"))
-  .filter((p) => !p.data.tags.some((t) => CLIENT_TAGS.includes(t)))
-  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
-const studies = visible(await getCollection("caseStudies")).sort(
-  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-);
-
-const writing = [
-  ...studies.map((s) => ({ kind: "Case study", entry: s, base: "/case-studies/" })),
-  ...posts.map((p) => ({ kind: "Blog", entry: p, base: "/blog/" })),
-]
-  .sort((a, b) => b.entry.data.pubDate.valueOf() - a.entry.data.pubDate.valueOf())
-  .slice(0, 3);
-
-// The homepage, rebuilt for the job search.
-//
-// v5 was a freelance funnel: a free call as the offer, the problems a founder
-// recognises, the alternatives priced, the rate card and the objections. Every
-// one of those answers a buyer's question. A hiring manager asks different ones,
-// in this order: what do you do, what have you shipped, where, and how do I get
-// the CV. The page now answers those and nothing else. The freelance pages are
-// untouched and one click away in the footer.
+/*
+  Order of the page, from the research into how hiring managers read these:
+  who and what in one screen, numbers that can be checked, the work with
+  pictures, a dated record, evidence of depth, and one way to get in touch.
+*/
 ---
 
 <Base
   schema={[
     {
-      "@type": "WebPage",
+      "@type": "ProfilePage",
       "@id": `${abs("/")}#webpage`,
       url: abs("/"),
-      name: "Shivang Rathore",
-      about: { "@id": `${abs("/")}#person` },
+      name: NAME,
+      mainEntity: { "@id": `${abs("/")}#person` },
       isPartOf: { "@id": `${abs("/")}#website` },
     },
-    ...NAV_ITEMS.map((item) => ({
-      "@type": "SiteNavigationElement",
-      name: item.name,
-      url: abs(item.href),
-    })),
   ]}
 >
-  <!--
-    Hero.
+  <Hero />
 
-    The role first, then the claim, then the proof in the band below. The
-    headline is short on purpose: at display size anything past seven words
-    wraps to four lines and pushes the buttons under the fold on a laptop.
-  -->
-  <section class="border-b border-line">
-    <div class="shell grid gap-x-14 gap-y-12 pb-20 pt-14 md:pb-24 md:pt-20 lg:grid-cols-12">
-      <div class="lg:col-span-8">
-        <p class="standfirst">Full stack engineer, India</p>
-
-        <!-- No text-balance: it evens the line lengths, which pulls the
-             headline in to about 60% of the column and leaves a hole. -->
-        <h1 class="expanded mt-6 text-display">
-          I build software people <span class="text-accent">use</span>.
-        </h1>
-
-        <p class="measure mt-8 text-lede text-pretty text-muted">
-          I am Shivang, building software since 2019: TypeScript and React on the
-          front, Go, Python and PostgreSQL behind it. Today I am a contract
-          engineer on a UK fleet-compliance platform, and the founder of
-          Finalist, an esports platform for competitive gaming communities.
-        </p>
-
-        <div class="mt-10 flex flex-col items-start gap-x-9 gap-y-2 sm:flex-row sm:items-center">
-          <Button variant="primary" href={RESUME_URL} target="_blank" rel="noopener">
-            Download resume
-            <Icon name="arrow-right" class="size-4" />
-          </Button>
-          <Button href={`mailto:${MAIL_ADDRESS}`}>
-            <Icon name="mail" class="size-4" />
-            {MAIL_ADDRESS}
-          </Button>
+  <section class="section" id="work" aria-labelledby="work-title">
+    <div class="wrap">
+      <header class="section-head section-head--split">
+        <h2 class="h2" id="work-title">Products running in production</h2>
+        <div class="section-head__aside">
+          <a class="go" href="/work/">All work and case studies <Icon name="arrow-right" /></a>
         </div>
+      </header>
 
-        <!-- Sits directly under the buttons, where the recruiter's first
-             filter question is answered before it is asked. -->
-        <p class="mt-5 text-sm text-faint">{AVAILABILITY}</p>
+      <div class="features">
+        {features.map((f, i) => <WorkFeature item={f} flip={i % 2 === 1} />)}
       </div>
 
-      <!--
-        The rail: a face, and the two profiles a recruiter opens next.
+      <div class="legacy-wrap">
+        <PokemonCard />
+      </div>
+    </div>
+  </section>
 
-        It used to be a spec sheet (role, notice, location, hours, stack), and
-        every line of it repeated the standfirst, the lede or the availability
-        line beside it. Nothing here may restate the column on the left.
-        On a phone it collapses to a row under the buttons.
-      -->
-      <aside class="lg:col-span-3 lg:col-start-10">
-        <div class="flex items-center gap-5 border-t-[3px] border-fg pt-5 lg:block">
-          <Portrait
-            class="size-20 shrink-0 lg:aspect-4/5 lg:size-auto lg:w-full"
-            width={384}
-            sizes="(min-width: 1024px) 18rem, 5rem"
-            loading="eager"
-          />
-
-          <ul class="w-full text-sm lg:mt-5">
-            <li class="border-b border-line">
-              <a
-                href={GITHUB_URL}
-                target="_blank"
-                rel="noopener me"
-                class="flex items-center gap-2.5 py-3 font-semibold text-fg hover:text-accent"
-              >
-                <Github class="size-4" />
-                GitHub
-                <Icon name="arrow-up-right" class="ml-auto size-4 text-faint" />
-              </a>
-            </li>
-            <li class="border-b border-line">
-              <a
-                href={LINKEDIN_URL}
-                target="_blank"
-                rel="noopener me"
-                class="flex items-center gap-2.5 py-3 font-semibold text-fg hover:text-accent"
-              >
-                <Linkedin class="size-4" />
-                LinkedIn
-                <Icon name="arrow-up-right" class="ml-auto size-4 text-faint" />
-              </a>
-            </li>
-          </ul>
+  <section class="section section--alt" id="experience" aria-labelledby="xp-title">
+    <div class="wrap xp">
+      <header class="xp__head">
+        <h2 class="h2" id="xp-title">Where I've worked</h2>
+        <p class="lead">The resume has every bullet. This is the short version.</p>
+        <div class="xp__cta">
+          <a class="btn btn--primary btn--sm" href={RESUME_URL} target="_blank" rel="noopener">
+            Resume, PDF
+            <Icon name="download" />
+          </a>
+          <a class="btn btn--secondary btn--sm" href={RESUME_BACKEND_URL} target="_blank" rel="noopener">
+            Backend-only version
+          </a>
         </div>
-      </aside>
-    </div>
-  </section>
+      </header>
 
-  <!--
-    Evidence, on the blue.
-
-    Directly under the hero, because the headline makes a claim and this is the
-    first thing that substantiates one. Every figure matches the resume.
-  -->
-  <section class="band-accent">
-    <div class="shell py-16 md:py-20">
-      <p
-        class="condensed text-xs font-bold uppercase tracking-[0.1em] opacity-80"
-      >
-        Running in production, with real users behind it
-      </p>
-      <dl class="mt-10 grid gap-x-12 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-        {
-          evidence.map((point) => (
-            <div>
-              <dt class="expanded text-6xl font-bold leading-none tracking-tight tabular-nums">
-                {point.value}
-              </dt>
-              <dd class="mt-5 text-sm leading-relaxed opacity-90">
-                {point.label}
-                <span class="mt-3 block font-mono text-xs tracking-tight opacity-75">
-                  {point.href ? (
-                    <a href={point.href} class="underline underline-offset-4">
-                      {point.source}
-                    </a>
-                  ) : (
-                    point.source
-                  )}
-                </span>
-              </dd>
-            </div>
-          ))
-        }
-      </dl>
-    </div>
-  </section>
-
-  <!-- Experience, the same timeline as /about, so the two cannot drift. -->
-  <Section
-    standfirst="Where this was learned"
-    title="Experience"
-    lede="A contract engagement on a production platform, the year before it, and the bot I started on."
-    href="/about/"
-    linkLabel="More about me"
-    tinted
-  >
-    <Timeline items={experience} class="border-b border-line" />
-  </Section>
-
-  <!-- Selected work: one lead project, then the rest as rows -->
-  <Section
-    standfirst="Things that shipped"
-    title="Selected work"
-    lede="Products with users behind them, and what each one had to survive."
-    href="/work/"
-    linkLabel="All projects"
-  >
-    {
-      lead && (
-        <article class="border-t-[3px] border-fg pt-7">
-          <div class="flex flex-wrap items-baseline gap-x-4 gap-y-2">
-            <span class="standfirst">Current build</span>
-            <span class="spec">{lead.data.date}</span>
-          </div>
-
-          <h3 class="mt-4 text-title text-balance">
-            {lead.data.demo ? (
-              <a
-                href={lead.data.demo}
-                target="_blank"
-                rel="noopener"
-                class="hover:text-accent"
-              >
-                {lead.data.title}
-              </a>
-            ) : (
-              lead.data.title
-            )}
-          </h3>
-
-          <p class="measure mt-6 text-lede text-pretty text-muted">
-            {lead.data.description}
-          </p>
-
-          <ul class="mt-7 grid gap-3 sm:grid-cols-2">
-            {lead.data.features.slice(0, 4).map((feature) => (
-              <li class="flex items-start gap-2.5 text-sm leading-relaxed text-muted">
-                <Icon name="check" class="mt-0.5 size-4 shrink-0 text-accent" />
-                <span>{feature}</span>
+      <div class="xp__body">
+        <ol class="timeline" role="list">
+          {
+            experience.map((r) => (
+              <li class="entry">
+                <p class="entry__when mono">
+                  {r.start} – {r.end}
+                </p>
+                <div class="entry__main">
+                  <h3>
+                    {r.title}
+                    <span class="entry__org">
+                      {r.url ? (
+                        <a href={r.url} target="_blank" rel="noopener">
+                          {r.org}
+                        </a>
+                      ) : (
+                        r.org
+                      )}
+                    </span>
+                  </h3>
+                  <p class="entry__meta">
+                    {[r.orgNote && `${r.orgNote[0].toUpperCase()}${r.orgNote.slice(1)}`, r.location, r.context]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
+                  <p class="entry__text">
+                    {r.summary ?? r.bullets[0]}
+                  </p>
+                </div>
               </li>
-            ))}
-          </ul>
+            ))
+          }
+          <li class="entry">
+            <p class="entry__when mono">{education.period}</p>
+            <div class="entry__main">
+              <h3>
+                {education.degree}
+                <span class="entry__org">{education.school}</span>
+              </h3>
+              <p class="entry__meta">{education.place} · Education</p>
+            </div>
+          </li>
+        </ol>
 
-          <div class="spec mt-7 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-line pt-4">
-            {lead.data.technologies.slice(0, 6).map((tech) => (
-              <span>{tech}</span>
-            ))}
-            {lead.data.technologies.length > 6 && (
-              <span>+{lead.data.technologies.length - 6}</span>
-            )}
-          </div>
-        </article>
-      )
+        <dl class="skills card">
+          {
+            skills.map((s) => (
+              <div class="skill">
+                <dt class="mono">{s.group}</dt>
+                <dd>{s.items.join(", ")}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="incidents" aria-labelledby="inc-title">
+    <div class="wrap">
+      <header class="section-head">
+        <h2 class="h2" id="inc-title">Things that broke</h2>
+        <p class="lead">Bugs from systems I run, and what changed after each one.</p>
+      </header>
+      <IncidentCards items={shownIncidents} />
+    </div>
+  </section>
+
+  <section class="section section--alt" id="writing" aria-labelledby="writing-title">
+    <div class="wrap">
+      <header class="section-head section-head--split">
+        <h2 class="h2" id="writing-title">Notes from the backend</h2>
+        <div class="section-head__aside writing__links">
+          <a class="go" href="/blog/">All {published.length} posts <Icon name="arrow-right" /></a>
+          <a class="go" href="/rss.xml"><Icon name="rss" /> RSS</a>
+        </div>
+      </header>
+      <PostCards posts={featured} />
+    </div>
+  </section>
+
+  <section class="section" id="contact" aria-labelledby="contact-title">
+    <div class="wrap">
+      <ContactCard />
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* The stats band closes the hero, so the next section needs less air above it. */
+  :global(.hero) + .section {
+    padding-top: clamp(2.5rem, 1.5rem + 3vw, 4rem);
+  }
+
+  /* --------------------------------------------------------------- work -- */
+
+  .features {
+    display: grid;
+    gap: clamp(4rem, 3rem + 4vw, 6.5rem);
+  }
+
+  .legacy-wrap {
+    margin-top: clamp(3.5rem, 2.5rem + 3vw, 5rem);
+  }
+
+  /* --------------------------------------------------------- experience -- */
+
+  .xp {
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  @media (min-width: 64rem) {
+    .xp {
+      grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+      gap: 5rem;
     }
 
-    <div class="mt-12 border-b border-line">
-      {rest.map((project, i) => <ProjectRow project={project} index={i + 2} />)}
-    </div>
-  </Section>
+    .xp__head {
+      position: sticky;
+      top: calc(var(--header-h) + 2rem);
+      align-self: start;
+    }
+  }
 
-  <!-- Writing -->
-  <Section
-    standfirst="Thinking out loud"
-    title="Writing"
-    lede="Decisions from things that shipped, written up while they were still fresh."
-    href="/blog/"
-    linkLabel="All posts"
-    tinted
-  >
-    <div class="border-t-[3px] border-fg">
-      {
-        writing.map(({ kind, entry, base }) => (
-          <PostRow
-            href={`${base}${entry.id}/`}
-            kind={kind}
-            title={entry.data.title}
-            description={entry.data.description}
-            pubDate={entry.data.pubDate}
-            tags={entry.data.tags}
-          />
-        ))
-      }
-    </div>
-  </Section>
+  .xp__head {
+    display: grid;
+    gap: 0.85rem;
+    align-content: start;
+  }
 
-  <!-- Contact CTA -->
-  <Cta />
-</Base>
+  .xp__cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 0.75rem;
+  }
+
+  .timeline {
+    position: relative;
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .entry {
+    display: grid;
+    gap: 0.35rem 1.5rem;
+    padding: 1.25rem;
+    margin-inline: -1.25rem;
+    border-radius: var(--radius);
+    transition: background-color 0.2s ease;
+  }
+
+  .entry:hover {
+    background: var(--card);
+    box-shadow:
+      inset 0 0 0 1px var(--line),
+      var(--shadow-sm);
+  }
+
+  @media (min-width: 40rem) {
+    .entry {
+      grid-template-columns: 9.5rem minmax(0, 1fr);
+    }
+  }
+
+  .entry__when {
+    padding-top: 0.2rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .entry h3 {
+    font-size: 1.0625rem;
+    letter-spacing: -0.015em;
+    line-height: 1.4;
+  }
+
+  .entry__org {
+    display: block;
+    font-weight: 500;
+    color: var(--accent-text);
+  }
+
+  .entry__org a {
+    text-decoration: none;
+  }
+
+  .entry__org a:hover {
+    text-decoration: underline;
+  }
+
+  .entry__meta {
+    margin-top: 0.15rem;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  .entry__text {
+    margin-top: 0.6rem;
+    font-size: 0.9375rem;
+  }
+
+  .skills {
+    margin-top: 2rem;
+    padding: 0.5rem 1.25rem;
+  }
+
+  .skill {
+    display: grid;
+    gap: 0.2rem 1.5rem;
+    padding-block: 0.8rem;
+    font-size: 0.9375rem;
+  }
+
+  .skill + .skill {
+    border-top: 1px solid var(--line);
+  }
+
+  .skill dt {
+    padding-top: 0.15rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+
+  @media (min-width: 40rem) {
+    .skill {
+      grid-template-columns: 8.25rem minmax(0, 1fr);
+    }
+  }
+
+  /* ------------------------------------------------------------ writing -- */
+
+  .writing__links {
+    display: flex;
+    gap: 1.5rem;
+  }
+
+  .writing__links :global(svg) {
+    order: 0;
+  }
+</style>

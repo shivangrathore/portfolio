@@ -1,10 +1,12 @@
 ---
 title: "Finalist: Indian esports, end to end"
+name: "Finalist"
 description: "A scrim and tournament platform for the Indian BR scene: one competition engine behind six formats, and a Discord bot fed by a transactional outbox."
 pubDate: "2026-08-17"
 tags: ["Go", "PostgreSQL", "Next.js", "Discord", "Esports"]
-role: "Solo / full-stack"
-timeline: "Dec 2025, present"
+role: "Co-founder, engineering lead"
+team: "Built with one other developer"
+timeline: "Dec 2025 – present"
 stack:
   [
     "Go",
@@ -18,9 +20,22 @@ stack:
     "discord.py",
   ]
 demo: "https://finalist.live"
-project: "finalist"
+highlights:
+  - "Six competition formats behind one Go interface, with a pure Draw step that can be tested without a database"
+  - "Lobby rotation generated as a 1-factorisation, so every group meets every other equally often"
+  - "Points computed on the server and frozen at record time, with screenshot evidence and a dispute queue"
+  - "A Discord bot fed from a transactional outbox over server-sent events, replayed until acked"
+related:
+  - "bot-should-not-share-your-database"
+  - "balanced-lobby-rotation"
+  - "one-locked-statement-for-due-transitions"
+order: 1
 draft: false
 ---
+
+import FinalistArch from "@/components/diagrams/FinalistArch.astro";
+import Screen from "@/components/Screen.astro";
+import liveView from "@/assets/work/finalist-live.webp";
 
 ## The problem
 
@@ -44,17 +59,7 @@ never have to leave the server they're already in.
 One Go API, one Postgres database, four Next.js surfaces, and a Discord bot that
 is a first-class client rather than a webhook.
 
-```
-play.finalist.live   ─┐
-app.finalist.live    ─┤                    ┌── workers (lifecycle sweeps, push)
-finalist.live        ─┼──▶  Go API (Gin)  ─┼── WebSocket hub
-platform (internal)  ─┘         │           └── S3, FCM
-                                ▼
-                            PostgreSQL
-                                │  trigger → comms_outbox → pg_notify
-                                ▼
-                          comms-bot (discord.py)
-```
+<FinalistArch />
 
 The surfaces are split by *who you are*, not by feature: players get
 `play`, organizers get `app`, the public share pages are on the marketing
@@ -152,15 +157,29 @@ be shown *why* they're 4th rather than 3rd.
 
 ## Talking to Discord without a broker
 
-The bot doesn't scrape the API and the backend doesn't know the bot exists. A
-Postgres trigger writes to a `comms_outbox` table in the *same transaction* as
-the notification that caused it, then `pg_notify` wakes the bot; the bot listens,
-with a polling sweep as a backstop.
+The bot doesn't scrape the API, the backend doesn't know the bot exists, and the
+bot holds no database connection. A Postgres trigger writes to a `comms_outbox`
+table in the *same transaction* as the notification that caused it, and
+`pg_notify` wakes the API. The API pushes each event to the bot over
+server-sent events, the bot posts it to Discord and acks it, and anything
+without an ack is replayed.
+
+<Screen
+  src={liveView}
+  alt="A live scrim in Finalist: the standings table with kills and points, the check-in count for the next qualifier, the room ID and password sent to 24 teams, and the Discord message the bot posts when room details are ready"
+  caption="A live scrim and a Discord message from the bot, sample data. Messages like this one go through the outbox: written in the same transaction as the change, pushed to the bot over server-sent events, and replayed until it acks."
+/>
 
 That's a transactional outbox with no Redis queue, no RabbitMQ, and no second
 source of truth. Nothing is lost between "it happened" and "it was queued",
-because there is no gap, either both rows commit or neither does. If the bot is
-down for an hour, it catches up on boot.
+because there is no gap: either both rows commit or neither does. If the bot is
+down for an hour, it catches up when it reconnects.
+
+It didn't start that way. The first version let the bot `LISTEN` on Postgres
+and read the table itself, which held until a column rename took down
+announcements for a live scrim. Why that design was wrong, and how delivery
+moved behind the API, is its own write-up:
+[Your bot should not share your database](/blog/bot-should-not-share-your-database/).
 
 Reads and writes from the bot go through the same public REST API a browser
 uses, with a bot JWT and an `X-On-Behalf-Of` header, so a Discord slash command

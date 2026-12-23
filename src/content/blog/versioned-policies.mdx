@@ -1,8 +1,9 @@
 ---
-title: "Version Your Policies, Snapshot at Bind Time"
-description: "Trial lengths, pricing and service intervals are quoted at a moment in time. Immutable published versions, a resolution ladder, and a snapshot taken at bind."
+title: "Version your policies, snapshot at bind time"
+description: "Prices and terms change, but customers keep what they were sold. Publish policies as immutable versions, and snapshot the one in force when the deal was made."
 pubDate: "2026-09-10"
 tags: ["Backend", "Postgres", "Data Modelling", "Architecture", "SaaS"]
+topic: "Data modelling"
 draft: false
 ---
 
@@ -139,7 +140,7 @@ WHERE a.id = $1;
 
 Now all three original tickets are answered by one join. Publish a shorter trial policy tomorrow and in-flight trials are untouched. Ask "what was this customer promised" and it's `SELECT` with a join, not archaeology through an audit log.
 
-Notice what is *not* snapshotted: `trial_ends_on`. That's arithmetic over the snapshot and today's date, so it's computed at read time, the reasoning is [Never Persist a Computed Status](/blog/never-persist-a-computed-status). The two patterns fit together neatly, and the seam between them is the useful bit:
+Notice what is *not* snapshotted: `trial_ends_on`. That's arithmetic over the snapshot and today's date, so it's computed at read time, the reasoning is [Never persist a computed status](/blog/never-persist-a-computed-status/). The two patterns fit together neatly, and the seam between them is the useful bit:
 
 > **Snapshot the inputs that were agreed. Compute the state that follows from them.**
 

@@ -1,0 +1,631 @@
+---
+/**
+ * Long-form pages: blog posts and case studies. A header with the byline and,
+ * for case studies, the facts and a product screenshot; then the text with a
+ * table of contents beside it; then where to go next and how to get in touch.
+ */
+import type { ImageMetadata, MarkdownHeading } from "astro";
+import Base from "@/layouts/Base.astro";
+import AuthorCard from "@/components/AuthorCard.astro";
+import ContactCard from "@/components/ContactCard.astro";
+import Icon from "@/components/Icon.astro";
+import Portrait from "@/components/Portrait.astro";
+import Shot from "@/components/Shot.astro";
+import { NAME } from "@/lib/site";
+import { formatDate } from "@/lib/format";
+import { article, breadcrumbs } from "@/lib/schema";
+
+type Fact = { label: string; value: string; href?: string; wide?: boolean };
+
+interface Props {
+  kind: "post" | "study";
+  path: string;
+  title: string;
+  /** Overrides the <title> only; the page headline stays `title`. */
+  seoTitle?: string;
+  description: string;
+  pubDate: Date;
+  updatedDate?: Date;
+  readingTime: string;
+  tags?: string[];
+  /** Shown in the breadcrumb after the section name, e.g. a post's topic. */
+  crumb?: string;
+  headings: MarkdownHeading[];
+  facts?: Fact[];
+  highlights?: string[];
+  cover?: {
+    src: ImageMetadata;
+    alt: string;
+    host?: string;
+    caption?: string;
+    tone?: "blue" | "lime";
+  };
+}
+
+const {
+  kind,
+  path,
+  title,
+  seoTitle,
+  description,
+  pubDate,
+  updatedDate,
+  readingTime,
+  tags = [],
+  crumb,
+  headings,
+  facts = [],
+  highlights = [],
+  cover,
+} = Astro.props;
+
+const section = kind === "post" ? { name: "Writing", path: "/blog/" } : { name: "Work", path: "/work/" };
+const toc = headings.filter((h) => h.depth === 2);
+const showUpdated = updatedDate && updatedDate.valueOf() !== pubDate.valueOf();
+
+const schema = [
+  article({
+    type: kind === "post" ? "BlogPosting" : "Article",
+    path,
+    title,
+    description,
+    pubDate,
+    updatedDate,
+    tags,
+    image: `/og${path.replace(/\/$/, "")}.png`,
+  }),
+  breadcrumbs([section, { name: title, path }]),
+];
+---
+
+<Base
+  title={seoTitle ?? title}
+  description={description}
+  type="article"
+  schema={schema}
+  article={{ published: pubDate, modified: updatedDate, section: crumb ?? section.name, tags }}
+>
+  <article class="article">
+    <header class="head">
+      <div class="wrap head__inner">
+        <p class="crumb mono">
+          <a href={section.path}>
+            <Icon name="arrow-left" />
+            {section.name}
+          </a>
+          {
+            crumb && (
+              <>
+                <span aria-hidden="true">/</span>
+                <span>{crumb}</span>
+              </>
+            )
+          }
+        </p>
+        <h1 class="title">{title}</h1>
+        <p class="lead">{description}</p>
+
+        <div class="byline">
+          <Portrait class="byline__pic" width={80} sizes="40px" loading="eager" />
+          <div>
+            <p class="byline__name"><a href="/about/">{NAME}</a></p>
+            <p class="byline__meta mono">
+              <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+              {
+                showUpdated && (
+                  <span>
+                    Updated{" "}
+                    <time datetime={updatedDate!.toISOString()}>{formatDate(updatedDate!)}</time>
+                  </span>
+                )
+              }
+              <span>{readingTime}</span>
+            </p>
+          </div>
+        </div>
+
+        {
+          (facts.length > 0 || highlights.length > 0) && (
+            <div class="brief">
+              {facts.length > 0 && (
+                <dl class="facts card">
+                  {facts.map((f) => (
+                    <div class:list={[{ wide: f.wide }]}>
+                      <dt class="mono">{f.label}</dt>
+                      <dd>
+                        {f.href ? (
+                          <a href={f.href} target="_blank" rel="noopener">
+                            {f.value}
+                            <Icon name="arrow-up-right" />
+                          </a>
+                        ) : (
+                          f.value
+                        )}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+              {highlights.length > 0 && (
+                <div class="tldr card">
+                  <p class="mono">In short</p>
+                  <ul>
+                    {highlights.map((h) => (
+                      <li>{h}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          )
+        }
+
+        {
+          cover && (
+            <figure class="cover">
+              <div class="cover__panel" data-tone={cover.tone ?? "blue"}>
+                <Shot
+                  src={cover.src}
+                  alt={cover.alt}
+                  sizes="(min-width: 72rem) 68rem, 94vw"
+                  loading="eager"
+                />
+              </div>
+              {cover.caption && <figcaption class="mono">{cover.caption}</figcaption>}
+            </figure>
+          )
+        }
+      </div>
+    </header>
+
+    <div class="wrap">
+      <div class="body">
+        {
+          toc.length > 2 && (
+            <nav class="toc no-print" aria-label="On this page">
+              <p class="mono">On this page</p>
+              <ol role="list">
+                {toc.map((h) => (
+                  <li>
+                    <a href={`#${h.slug}`} data-toc={h.slug}>
+                      {h.text}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          )
+        }
+        <div class="prose" data-prose>
+          <slot />
+        </div>
+      </div>
+    </div>
+
+    <footer class="wrap after">
+      <div class="body">
+        <div class="after__inner">
+          {
+            tags.length > 0 && (
+              <ul class="chips" aria-label="Tags">
+                {tags.map((t) => (
+                  <li>{t}</li>
+                ))}
+              </ul>
+            )
+          }
+          <AuthorCard />
+          <slot name="after" />
+          <p class="back">
+            <a class="go" href={section.path}>
+              <Icon name="arrow-left" />
+              {kind === "post" ? "All writing" : "All work"}
+            </a>
+          </p>
+        </div>
+      </div>
+      <div class="contact-wrap no-print">
+        <ContactCard as="h2" />
+      </div>
+    </footer>
+  </article>
+</Base>
+
+<script>
+  const COPY =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
+  const CHECK =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+
+  const prose = document.querySelector("[data-prose]");
+
+  if (prose) {
+    // A link on every section heading, so a reader can point at one part.
+    for (const h of prose.querySelectorAll<HTMLElement>("h2[id], h3[id]")) {
+      const a = document.createElement("a");
+      a.className = "heading-anchor";
+      a.href = `#${h.id}`;
+      a.textContent = "#";
+      a.setAttribute("aria-label", `Link to "${h.textContent?.trim()}"`);
+      h.append(a);
+    }
+
+    // A copy button on every code block.
+    for (const pre of prose.querySelectorAll<HTMLElement>("pre")) {
+      const wrap = document.createElement("div");
+      wrap.className = "code-block";
+      pre.replaceWith(wrap);
+      wrap.append(pre);
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "copy-button";
+      btn.setAttribute("aria-label", "Copy code");
+      btn.innerHTML = COPY;
+      btn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(pre.querySelector("code")?.innerText ?? pre.innerText);
+          btn.classList.add("copied");
+          btn.innerHTML = CHECK;
+          btn.setAttribute("aria-label", "Copied");
+          setTimeout(() => {
+            btn.classList.remove("copied");
+            btn.innerHTML = COPY;
+            btn.setAttribute("aria-label", "Copy code");
+          }, 1600);
+        } catch {
+          /* clipboard blocked: leave the button as it was */
+        }
+      });
+      wrap.append(btn);
+    }
+  }
+
+  // Mark the section being read in the table of contents.
+  const links = new Map(
+    [...document.querySelectorAll<HTMLAnchorElement>("[data-toc]")].map((a) => [a.dataset.toc!, a]),
+  );
+  if (links.size && "IntersectionObserver" in window) {
+    const visible = new Set<string>();
+    const order = [...links.keys()];
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) visible.add(e.target.id);
+          else visible.delete(e.target.id);
+        }
+        const current = order.find((id) => visible.has(id));
+        if (!current) return;
+        for (const [id, a] of links) {
+          if (id === current) a.setAttribute("aria-current", "true");
+          else a.removeAttribute("aria-current");
+        }
+      },
+      { rootMargin: "-10% 0px -70% 0px" },
+    );
+    for (const id of order) {
+      const el = document.getElementById(id);
+      if (el) io.observe(el);
+    }
+  }
+</script>
+
+<style>
+  .article {
+    --toc-col: 13rem;
+  }
+
+  .head {
+    padding-block: clamp(2.25rem, 1.5rem + 3vw, 4rem) 0;
+  }
+
+  .head__inner > :is(.crumb, .title, .lead, .byline) {
+    max-width: 50rem;
+  }
+
+  .crumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8125rem;
+    color: var(--faint);
+  }
+
+  .crumb a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  .crumb a:hover {
+    color: var(--ink);
+  }
+
+  .crumb :global(svg) {
+    width: 0.9rem;
+    height: 0.9rem;
+  }
+
+  .title {
+    margin-top: 1.25rem;
+    font-size: clamp(2.1rem, 1.5rem + 2.6vw, 3.4rem);
+    letter-spacing: -0.04em;
+    line-height: 1.06;
+  }
+
+  .lead {
+    margin-top: 1.1rem;
+  }
+
+  .byline {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+  }
+
+  .byline :global(.byline__pic) {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--bg-2);
+  }
+
+  .byline__name {
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--ink);
+  }
+
+  .byline__name a {
+    text-decoration: none;
+  }
+
+  .byline__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1rem;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  .brief {
+    display: grid;
+    gap: 1rem;
+    margin-top: 2.25rem;
+  }
+
+  @media (min-width: 64rem) {
+    .brief {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 0.25rem 1.25rem;
+  }
+
+  .facts > div {
+    padding-block: 0.85rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .facts > div:nth-last-child(1) {
+    border-bottom: 0;
+  }
+
+  .facts .wide {
+    grid-column: 1 / -1;
+  }
+
+  .facts dt {
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+
+  .facts dd {
+    margin-top: 0.25rem;
+    padding-right: 1rem;
+    font-size: 0.9375rem;
+    color: var(--ink);
+  }
+
+  .facts dd a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    color: var(--accent-text);
+    text-decoration: none;
+  }
+
+  .facts dd a:hover {
+    text-decoration: underline;
+  }
+
+  .facts dd :global(svg) {
+    width: 0.85rem;
+    height: 0.85rem;
+  }
+
+  .tldr {
+    padding: 1.25rem 1.35rem;
+  }
+
+  .tldr .mono {
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent-text);
+  }
+
+  .tldr ul {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 0.8rem;
+    padding-left: 1.1rem;
+    font-size: 0.9375rem;
+  }
+
+  .tldr li::marker {
+    color: var(--faint);
+  }
+
+  .cover {
+    margin-top: clamp(2rem, 1.5rem + 2vw, 3rem);
+  }
+
+  .cover__panel {
+    overflow: hidden;
+    padding: clamp(1rem, 0.5rem + 3vw, 3.5rem) clamp(1rem, 0.5rem + 4vw, 5rem) 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+  }
+
+  .cover__panel :global(.shot) {
+    margin-bottom: -6%;
+  }
+
+  .cover__panel[data-tone="blue"] {
+    background:
+      radial-gradient(90% 80% at 0% 0%, rgb(255 255 255 / 0.7), transparent 60%),
+      linear-gradient(155deg, #eaf1ff 0%, #d6e4ff 55%, #c7d7fe 100%);
+  }
+
+  :global(:root[data-theme="dark"]) .cover__panel[data-tone="blue"] {
+    background:
+      radial-gradient(90% 80% at 0% 0%, rgb(59 130 246 / 0.22), transparent 60%),
+      linear-gradient(155deg, #0f1a33 0%, #0b1224 60%, #0a0f1c 100%);
+    border-color: #1c2740;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme="light"])) .cover__panel[data-tone="blue"] {
+      background:
+        radial-gradient(90% 80% at 0% 0%, rgb(59 130 246 / 0.22), transparent 60%),
+        linear-gradient(155deg, #0f1a33 0%, #0b1224 60%, #0a0f1c 100%);
+      border-color: #1c2740;
+    }
+  }
+
+  .cover__panel[data-tone="lime"] {
+    background:
+      radial-gradient(80% 70% at 100% 0%, rgb(190 242 100 / 0.22), transparent 60%),
+      linear-gradient(160deg, #15170f 0%, #0c0d0a 100%);
+    border-color: #23261b;
+  }
+
+  .cover__panel[data-tone="lime"] :global(.shot) {
+    border-color: #2b2f22;
+  }
+
+  .cover figcaption {
+    margin-top: 0.75rem;
+    font-size: 0.75rem;
+    color: var(--faint);
+  }
+
+  .body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    margin-top: clamp(2.5rem, 2rem + 2vw, 3.5rem);
+    padding-top: clamp(2.5rem, 2rem + 2vw, 3.5rem);
+    border-top: 1px solid var(--line);
+  }
+
+  .toc {
+    display: none;
+  }
+
+  .after .body {
+    margin-top: 4rem;
+    padding-block: 2.5rem 0;
+  }
+
+  .after__inner {
+    display: grid;
+    gap: 2rem;
+    min-width: 0;
+    max-width: var(--measure);
+  }
+
+  .back {
+    font-size: 0.9375rem;
+  }
+
+  .back .go:hover :global(svg) {
+    transform: translateX(-3px);
+  }
+
+  .contact-wrap {
+    margin-block: clamp(3.5rem, 2.5rem + 4vw, 6rem);
+  }
+
+  @media (min-width: 64rem) {
+    .body {
+      grid-template-columns: var(--toc-col) minmax(0, 1fr);
+      column-gap: 4rem;
+    }
+
+    .toc {
+      display: block;
+      position: sticky;
+      top: calc(var(--header-h) + 1.5rem);
+      align-self: start;
+      max-height: calc(100vh - var(--header-h) - 3rem);
+      overflow-y: auto;
+      font-size: 0.875rem;
+    }
+
+    .toc .mono {
+      font-size: 0.6875rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--faint);
+    }
+
+    .toc ol {
+      display: grid;
+      gap: 0.15rem;
+      margin-top: 0.75rem;
+      padding: 0 0 0 0.75rem;
+      border-left: 1px solid var(--line);
+      list-style: none;
+    }
+
+    .toc a {
+      display: block;
+      margin-left: calc(-0.75rem - 1px);
+      padding: 0.3rem 0 0.3rem 0.75rem;
+      border-left: 1px solid transparent;
+      color: var(--muted);
+      text-decoration: none;
+      line-height: 1.4;
+    }
+
+    .toc a:hover {
+      color: var(--ink);
+    }
+
+    .toc a[aria-current] {
+      border-left-color: var(--accent);
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .body > .prose:only-child,
+    .after__inner {
+      grid-column: 2;
+    }
+  }
+</style>

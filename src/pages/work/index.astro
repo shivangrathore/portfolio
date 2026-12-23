@@ -1,56 +1,185 @@
 ---
-import { getCollection } from "astro:content";
 import Base from "@/layouts/Base.astro";
-import PageHeader from "@/components/PageHeader.astro";
-import Section from "@/components/Section.astro";
-import ProjectRow from "@/components/ProjectRow.astro";
-import Cta from "@/components/Cta.astro";
+import Icon from "@/components/Icon.astro";
+import PageHead from "@/components/PageHead.astro";
+import WorkFeature from "@/components/WorkFeature.astro";
+import PokemonCard from "@/components/PokemonCard.astro";
+import ContactCard from "@/components/ContactCard.astro";
+import { getBuilds } from "@/lib/content";
+import { features } from "@/lib/work";
+import { GITHUB_URL } from "@/lib/site";
 import { breadcrumbs } from "@/lib/schema";
 
-const projects = (await getCollection("projects")).sort(
-  (a, b) => b.data.order - a.data.order,
-);
-const featured = projects.filter((p) => p.data.featured);
-const others = projects.filter((p) => !p.data.featured);
+const builds = await getBuilds();
+const repoPath = (url: string) => new URL(url).pathname.replace(/^\//, "");
 ---
 
 <Base
   title="Work"
-  description="Production Go, PostgreSQL and Next.js projects built end to end, including a live esports tournament platform and an e-commerce build."
-  schema={[breadcrumbs([{ name: "Work", path: "/work" }])]}
+  description="Case studies of Hauldrive, a UK fleet-compliance platform split into five Go services, and Finalist, an esports platform used by 1,300+ teams."
+  schema={[breadcrumbs([{ name: "Work", path: "/work/" }])]}
 >
-  <PageHeader
-    label="Work"
-    title="Products and systems, built end to end"
-    lede="The ones with a write-up go into the problem, the approach and the trade-offs in case studies."
+  <PageHead
+    title="Work I can take apart in an interview"
+    lead="Two products running today, one from years ago that is still running under a new owner, and smaller builds with code you can read."
   />
 
-  <Section
-    standfirst="Live, with users on them"
-    title="Products in use"
-    lede="Live systems with real users behind them."
-    seamless
-  >
-    <div class="border-b border-line">
-      {featured.map((project, i) => <ProjectRow project={project} index={i + 1} />)}
+  <section class="section" aria-labelledby="studies-title">
+    <div class="wrap">
+      <header class="section-head">
+        <h2 class="h2" id="studies-title">Case studies</h2>
+      </header>
+      <div class="features">
+        {features.map((f, i) => <WorkFeature item={f} flip={i % 2 === 1} />)}
+      </div>
     </div>
-  </Section>
+  </section>
 
-  {
-    others.length > 0 && (
-      <Section
-        standfirst="The rest of it"
-        title="Smaller builds and experiments"
-        lede="Language work, tooling and the things I built to find out how something works."
-      >
-        <div class="border-b border-line">
-          {others.map((project, i) => (
-            <ProjectRow project={project} index={featured.length + i + 1} />
-          ))}
+  <section class="section section--alt" aria-labelledby="earlier-title">
+    <div class="wrap">
+      <header class="section-head">
+        <h2 class="h2" id="earlier-title">Still running, under a new owner</h2>
+      </header>
+      <PokemonCard />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="builds-title">
+    <div class="wrap">
+      <header class="section-head section-head--split">
+        <h2 class="h2" id="builds-title">Smaller builds, with code you can read</h2>
+        <div class="section-head__aside">
+          <a class="go" href={GITHUB_URL} target="_blank" rel="noopener">
+            <Icon name="github" />
+            More on GitHub
+          </a>
         </div>
-      </Section>
-    )
+      </header>
+
+      <ul class="builds" role="list">
+        {
+          builds.map((b) => (
+            <li class="build card card--link">
+              <p class="build__meta mono">
+                <span>{b.data.language}</span>
+                <span aria-hidden="true">·</span>
+                <span>{b.data.year}</span>
+              </p>
+              <h3>
+                <a class="stretch" href={b.data.github} target="_blank" rel="noopener">
+                  {b.data.title}
+                </a>
+              </h3>
+              <p class="build__desc">{b.data.description}</p>
+              {b.data.highlights.length > 0 && (
+                <p class="build__more">
+                  {b.data.highlights.map((h) => (/[.!?]$/.test(h) ? h : `${h}.`)).join(" ")}
+                </p>
+              )}
+              <ul class="chips" aria-label="Stack">
+                {b.data.technologies.map((t) => (
+                  <li>{t}</li>
+                ))}
+              </ul>
+              <p class="build__repo mono">
+                <Icon name="github" />
+                {repoPath(b.data.github)}
+              </p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--alt">
+    <div class="wrap">
+      <ContactCard />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .features {
+    display: grid;
+    gap: clamp(4rem, 3rem + 4vw, 6.5rem);
   }
 
-  <Cta />
-</Base>
+  .builds {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 48rem) {
+    .builds {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 72rem) {
+    .builds {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  /* Two columns and an odd count: let the last card take the row instead of sitting alone. */
+  @media (min-width: 48rem) and (max-width: 71.99rem) {
+    .build:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .build {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+  }
+
+  .build__meta {
+    display: flex;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  .build h3 {
+    font-size: 1.25rem;
+    letter-spacing: -0.02em;
+  }
+
+  .build h3 a {
+    text-decoration: none;
+  }
+
+  .build__desc {
+    font-size: 0.9375rem;
+    color: var(--muted);
+  }
+
+  .build__more {
+    font-size: 0.9375rem;
+  }
+
+  .build__repo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: auto;
+    padding-top: 0.5rem;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  .build__repo :global(svg) {
+    width: 0.95rem;
+    height: 0.95rem;
+  }
+
+  .build:hover .build__repo {
+    color: var(--accent-text);
+  }
+</style>

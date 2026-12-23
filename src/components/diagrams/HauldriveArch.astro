@@ -1,0 +1,127 @@
+---
+/**
+ * Hauldrive after the split. Drawn from the case study text, not from the
+ * codebase, and simplified on purpose: it shows who talks to whom, not every
+ * route. Colours come from the theme tokens, so it works in both themes.
+ */
+const cols = [10, 202, 394, 586];
+const W = 172;
+const mid = (x: number) => x + W / 2;
+
+const clients = ["Fleet web", "Workshop web", "Platform admin", "Driver mobile app"];
+const services = [
+  { name: "identity", lines: ["accounts, sessions", "issues tokens, JWKS"] },
+  { name: "platform", lines: ["pricing, billing", "Stripe, audit"] },
+  { name: "fleet", lines: ["the original product", "relocated wholesale"] },
+  { name: "workshop", lines: ["the second product", "sold to garages"] },
+];
+---
+
+<figure class="diagram">
+  <div class="diagram__scroll">
+    <svg
+      viewBox="0 0 768 428"
+      role="img"
+      aria-labelledby="hd-arch-title hd-arch-desc"
+    >
+      <title id="hd-arch-title">Hauldrive architecture after the split</title>
+      <desc id="hd-arch-desc">
+        Four clients call one Traefik gateway over REST. The gateway routes by path prefix to
+        four services: identity, platform, fleet and workshop. Internally the services call each
+        other over gRPC with per-call Ed25519 JWTs, and publish events over RabbitMQ with a
+        transactional outbox and an idempotent inbox. A documents service is reachable only over
+        gRPC, and a nightly reconcile repairs anything the events missed.
+      </desc>
+      <defs>
+        <marker
+          id="hd-arrow"
+          viewBox="0 0 10 10"
+          refX="9"
+          refY="5"
+          markerWidth="7"
+          markerHeight="7"
+          orient="auto-start-reverse"
+        >
+          <path d="M0 0 10 5 0 10z" fill="currentColor"></path>
+        </marker>
+      </defs>
+
+      <text class="d-label" x="10" y="16">clients, over REST</text>
+      {
+        clients.map((c, i) => (
+          <g>
+            <rect class="d-box" x={cols[i]} y="26" width={W} height="40" rx="6" />
+            <text class="d-name" x={mid(cols[i])} y="51" text-anchor="middle">
+              {c}
+            </text>
+            <line
+              class="d-line"
+              x1={mid(cols[i])}
+              y1="66"
+              x2={mid(cols[i])}
+              y2="94"
+              marker-end="url(#hd-arrow)"
+            />
+          </g>
+        ))
+      }
+
+      <rect class="d-box d-box--strong" x="10" y="96" width="748" height="50" rx="6" />
+      <text class="d-name" x="26" y="117">Traefik gateway</text>
+      <text class="d-text" x="26" y="135">
+        one origin · routes by path prefix · legacy prefixes rewritten here
+      </text>
+
+      {
+        services.map((s, i) => (
+          <g>
+            <line
+              class="d-line"
+              x1={mid(cols[i])}
+              y1="146"
+              x2={mid(cols[i])}
+              y2="174"
+              marker-end="url(#hd-arrow)"
+            />
+            <rect class="d-box" x={cols[i]} y="176" width={W} height="76" rx="6" />
+            <text class="d-name" x={cols[i] + 14} y="200">
+              {s.name}
+            </text>
+            {s.lines.map((l, j) => (
+              <text class="d-text" x={cols[i] + 14} y={220 + j * 16}>
+                {l}
+              </text>
+            ))}
+            <line class="d-line" x1={mid(cols[i])} y1="252" x2={mid(cols[i])} y2="268" />
+          </g>
+        ))
+      }
+
+      <line class="d-line" x1={mid(cols[0])} y1="268" x2={mid(cols[3])} y2="268" />
+      <line class="d-line" x1="240" y1="268" x2="240" y2="284" marker-end="url(#hd-arrow)" />
+      <line class="d-line" x1="624" y1="268" x2="624" y2="284" marker-end="url(#hd-arrow)" />
+
+      <rect class="d-band" x="10" y="286" width="460" height="50" rx="6" />
+      <text class="d-name" x="26" y="307">gRPC between services</text>
+      <text class="d-text" x="26" y="325">Protocol Buffers · per-call Ed25519 JWTs, pinned keys</text>
+
+      <rect class="d-band" x="490" y="286" width="268" height="50" rx="6" />
+      <text class="d-name" x="506" y="307">RabbitMQ events</text>
+      <text class="d-text" x="506" y="325">outbox → idempotent inbox</text>
+
+      <line class="d-line" x1="175" y1="336" x2="175" y2="364" marker-end="url(#hd-arrow)" />
+      <rect class="d-box" x="10" y="366" width="330" height="50" rx="6" />
+      <text class="d-name" x="26" y="387">documents</text>
+      <text class="d-text" x="26" y="405">internal only, no gateway route</text>
+
+      <line class="d-line d-dash" x1="624" y1="336" x2="624" y2="364" />
+      <rect class="d-box" x="490" y="366" width="268" height="50" rx="6" />
+      <text class="d-name" x="506" y="387">nightly reconcile</text>
+      <text class="d-text" x="506" y="405">repairs what both missed</text>
+    </svg>
+  </div>
+  <figcaption>
+    Simplified. Identity and fleet still share one database, a deliberate step covered under
+    trade-offs below.
+  </figcaption>
+</figure>

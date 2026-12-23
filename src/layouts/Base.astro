@@ -1,44 +1,28 @@
 ---
 import BaseHead from "@/components/BaseHead.astro";
-import Nav from "@/components/Nav.astro";
+import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
-import StickyCta from "@/components/StickyCta.astro";
-import { SITE_TITLE, SITE_DESCRIPTION } from "@/lib/constants";
+import { NAME, HOME_TITLE, DESCRIPTION } from "@/lib/site";
 import { ogImageFor } from "@/lib/og";
 
 interface Props {
+  /** Page title without the site name; omit on the homepage. */
   title?: string;
   description?: string;
-  image?: string;
   type?: "website" | "article";
   schema?: object[];
+  noindex?: boolean;
+  /** Open Graph article fields, for posts and case studies. */
+  article?: { published: Date; modified?: Date; section?: string; tags?: string[] };
 }
 
-const {
-  title,
-  description = SITE_DESCRIPTION,
-  image,
-  type = "website",
-  schema,
-} = Astro.props;
+const { title, description = DESCRIPTION, type = "website", schema, noindex, article } = Astro.props;
 
-// Each page gets the card generated for its own route. Pages without one (the
-// homepage, 404) fall through to the static /og.png in BaseHead.
-const ogImage = image ?? (await ogImageFor(Astro.url.pathname));
-
-// The homepage previously titled itself "Shivang Rathore", which targets one
-// query: your own name. The tagline is the role a recruiter searches for and
-// what they see in the tab. Kept under 60 characters: past that Google
-// truncates it and the half that gets cut is always the half doing the work.
-// Articles drop the site-name suffix. A post title plus " · Shivang Rathore"
-// runs past the ~60 characters Google shows, and the half that gets cut is the
-// end of the title rather than the name, so the suffix costs more than it earns
-// on exactly the pages that arrive from search.
-const fullTitle = title
-  ? type === "article"
-    ? title
-    : `${title} · ${SITE_TITLE}`
-  : `${SITE_TITLE} · Full Stack Engineer`;
+// Articles drop the suffix: a post title plus " · Shivang Rathore" overruns
+// the ~60 characters a results page shows, and the part that gets cut is the
+// end of the title.
+const fullTitle = !title ? HOME_TITLE : type === "article" ? title : `${title} · ${NAME}`;
+const image = await ogImageFor(Astro.url.pathname);
 ---
 
 <!doctype html>
@@ -47,44 +31,18 @@ const fullTitle = title
     <BaseHead
       title={fullTitle}
       description={description}
-      image={ogImage}
+      image={image}
       type={type}
       schema={schema}
+      noindex={noindex}
+      article={article}
     />
   </head>
-  <body class="flex min-h-screen flex-col">
-    <Nav />
-    <main class="flex-1">
+  <body>
+    <Header />
+    <main id="main">
       <slot />
     </main>
     <Footer />
-    <StickyCta />
-
-    <script>
-      // Sections rise into place once, as they are reached. The hidden state
-      // only exists while this class is set, so nothing can leave content
-      // invisible if the observer never runs.
-      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const targets = document.querySelectorAll(".reveal");
-
-      if (!reduced && "IntersectionObserver" in window && targets.length > 0) {
-        document.documentElement.classList.add("js-reveal");
-
-        const observer = new IntersectionObserver(
-          (entries) => {
-            for (const entry of entries) {
-              if (!entry.isIntersecting) continue;
-              entry.target.classList.add("is-in");
-              observer.unobserve(entry.target);
-            }
-          },
-          // Fires slightly before the band reaches the fold, so the motion has
-          // finished by the time it is properly in view.
-          { rootMargin: "0px 0px -12% 0px", threshold: 0.05 },
-        );
-
-        targets.forEach((target) => observer.observe(target));
-      }
-    </script>
   </body>
 </html>

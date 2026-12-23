@@ -1,0 +1,138 @@
+---
+/** One job, every bullet. Used on /about/, where the full record lives. */
+import Icon from "@/components/Icon.astro";
+import type { Role } from "@/lib/resume";
+
+interface Props {
+  role: Role;
+}
+
+const { role } = Astro.props;
+---
+
+<article class="role card">
+  <p class="role__when mono">
+    <span>{role.start} – {role.end}</span>
+    <span class="faint">{role.location}</span>
+  </p>
+  <div class="role__main">
+    <h3>
+      {role.title}
+      <span class="role__org">
+        {
+          role.url ? (
+            <a href={role.url} target="_blank" rel="noopener">
+              {role.org}
+            </a>
+          ) : (
+            role.org
+          )
+        }
+        {role.orgNote && <span class="faint"> ({role.orgNote})</span>}
+      </span>
+    </h3>
+    {role.context && <p class="role__context">{role.context}</p>}
+
+    <ul class="role__bullets">
+      {role.bullets.map((b) => <li>{b}</li>)}
+    </ul>
+
+    {
+      (role.stack || role.caseStudy) && (
+        <footer class="role__foot">
+          {role.stack && (
+            <ul class="chips" aria-label="Stack">
+              {role.stack.map((s) => (
+                <li>{s}</li>
+              ))}
+            </ul>
+          )}
+          {role.caseStudy && (
+            <a class="go" href={`/work/${role.caseStudy}/`}>
+              Read the case study
+              <Icon name="arrow-right" />
+            </a>
+          )}
+        </footer>
+      )
+    }
+  </div>
+</article>
+
+<style>
+  .role {
+    display: grid;
+    gap: 0.75rem 2rem;
+    padding: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+  }
+
+  @media (min-width: 48rem) {
+    .role {
+      grid-template-columns: 10rem minmax(0, 1fr);
+    }
+  }
+
+  .role__when {
+    display: grid;
+    align-content: start;
+    gap: 0.2rem;
+    padding-top: 0.2rem;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    color: var(--muted);
+  }
+
+  .role h3 {
+    font-size: 1.1875rem;
+    letter-spacing: -0.02em;
+    line-height: 1.35;
+  }
+
+  .role__org {
+    display: block;
+    margin-top: 0.1rem;
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--accent-text);
+  }
+
+  .role__org a {
+    text-decoration: none;
+  }
+
+  .role__org a:hover {
+    text-decoration: underline;
+  }
+
+  .role__context {
+    margin-top: 0.35rem;
+    font-size: 0.9375rem;
+    color: var(--muted);
+  }
+
+  .role__bullets {
+    display: grid;
+    gap: 0.55rem;
+    margin-top: 1rem;
+    padding-left: 1.1rem;
+    font-size: 0.9375rem;
+  }
+
+  .role__bullets li::marker {
+    color: var(--faint);
+  }
+
+  .role__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 1.25rem;
+  }
+
+  .role__foot .go {
+    font-size: 0.9375rem;
+  }
+</style>

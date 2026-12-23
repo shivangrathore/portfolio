@@ -1,8 +1,9 @@
 ---
-title: "The Timezone Bug That Skipped a Month of Invoices"
+title: "The timezone bug that skipped a month of invoices"
 description: "Daylight saving started and every account that onboarded on the 1st stopped being charged. The bug, why the tests passed, and cleaning up the wrong rows."
 pubDate: "2026-08-18"
 tags: ["Backend", "Billing", "Postgres", "Go", "Timezones", "Incident"]
+topic: "Billing"
 draft: false
 ---
 
@@ -14,7 +15,7 @@ The cause was one hour. Here's the whole thing, because the general lesson is wo
 
 ## What the engine does
 
-Short recap of the shape (the long version is in [Don't Use Stripe Subscriptions](/blog/billing-without-stripe-subscriptions)): the customer is charged per active device per month. Base fee is charged **in advance** for every device that's billable on the first day of the period. Devices added partway through are prorated and charged **in arrears** on the next cycle.
+Short recap of the shape (the long version is in [Don't use Stripe Subscriptions](/blog/billing-without-stripe-subscriptions/)): the customer is charged per active device per month. Base fee is charged **in advance** for every device that's billable on the first day of the period. Devices added partway through are prorated and charged **in arrears** on the next cycle.
 
 So every device gets classified into one of two buckets, and the classifier is one comparison:
 

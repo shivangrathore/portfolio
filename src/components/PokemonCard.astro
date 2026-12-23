@@ -1,0 +1,122 @@
+---
+/**
+ * Pokémon Bot, the earlier project. The 130K+ figure is today's count under
+ * its current owner and has to say so: growth since the 2022 handover is not
+ * mine to claim.
+ */
+import Icon from "@/components/Icon.astro";
+import { projects } from "@/lib/resume";
+
+const p = projects.find((x) => x.name === "Pokémon Bot")!;
+---
+
+<article class="legacy card" aria-labelledby="work-pokemon">
+  <div class="legacy__figure" aria-hidden="true">
+    <span class="legacy__fig">130K+</span>
+    <span class="mono">servers today</span>
+  </div>
+  <div class="legacy__body">
+    <p class="legacy__meta mono">
+      {p.role} · {p.period}
+    </p>
+    <h3 id="work-pokemon">{p.name}</h3>
+    <p class="legacy__text">
+      A Pokémon collection game on Discord. I wrote the game logic, the sharding and a Rust module
+      for fast image processing, and was its sole developer until the 2022 handover. It now runs in
+      130K+ servers under its current owner.
+    </p>
+    <ul class="chips" aria-label="Stack">
+      {p.stack.map((s) => <li>{s}</li>)}
+    </ul>
+  </div>
+  <a class="btn btn--secondary btn--sm legacy__link" href={p.url} target="_blank" rel="noopener">
+    {p.urlLabel}
+    <Icon name="arrow-up-right" />
+  </a>
+</article>
+
+<style>
+  .legacy {
+    display: grid;
+    gap: 1.25rem;
+    padding: clamp(1.25rem, 1rem + 1.5vw, 2rem);
+  }
+
+  @media (min-width: 48rem) {
+    .legacy {
+      grid-template-columns: 12rem minmax(0, 1fr) auto;
+      gap: 2rem;
+      align-items: start;
+    }
+  }
+
+  .legacy__figure {
+    display: grid;
+    align-content: center;
+    gap: 0.35rem;
+    min-height: 8rem;
+    padding: 1.25rem;
+    border-radius: var(--radius);
+    background:
+      radial-gradient(80% 80% at 100% 0%, rgb(250 204 21 / 0.28), transparent 60%),
+      linear-gradient(150deg, #fef3c7, #fde68a);
+    color: #713f12;
+  }
+
+  :global(:root[data-theme="dark"]) .legacy__figure {
+    background:
+      radial-gradient(80% 80% at 100% 0%, rgb(250 204 21 / 0.2), transparent 60%),
+      linear-gradient(150deg, #2a2210, #1a150a);
+    color: #fde68a;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme="light"])) .legacy__figure {
+      background:
+        radial-gradient(80% 80% at 100% 0%, rgb(250 204 21 / 0.2), transparent 60%),
+        linear-gradient(150deg, #2a2210, #1a150a);
+      color: #fde68a;
+    }
+  }
+
+  .legacy__fig {
+    font-size: 2.25rem;
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    line-height: 1;
+  }
+
+  .legacy__figure .mono {
+    font-size: 0.75rem;
+    opacity: 0.8;
+  }
+
+  .legacy__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  .legacy h3 {
+    margin-top: 0.6rem;
+    font-size: 1.375rem;
+    letter-spacing: -0.03em;
+  }
+
+  .legacy__text {
+    margin-top: 0.5rem;
+    max-width: 40rem;
+    font-size: 0.9375rem;
+  }
+
+  .chips {
+    margin-top: 1rem;
+  }
+
+  .legacy__link {
+    justify-self: start;
+  }
+</style>

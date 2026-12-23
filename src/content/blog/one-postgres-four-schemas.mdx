@@ -1,8 +1,10 @@
 ---
-title: "One Postgres, Four Schemas"
-description: "Splitting a 200-table database into domain schemas instead of microservices: what it buys, how to move the tables without downtime, and four expensive gotchas."
+title: "One Postgres, four schemas"
+description: "Schemas fix a naming problem that people usually solve by splitting services. How 200-plus tables moved out of public, and the four things that broke."
 pubDate: "2026-08-25"
 tags: ["Backend", "Postgres", "Architecture", "Go", "sqlc"]
+topic: "Architecture"
+featured: true
 draft: false
 ---
 
@@ -22,7 +24,7 @@ Four schemas, and the rule for which is which is about **ownership**, not about 
 
 **`fleet`**, one product's domain tables. Assets, jobs, faults, maintenance, documents, customers, contacts. About 120 tables.
 
-`workshop`, the second product's domain tables (see [One Backend, Multiple Products](/blog/one-backend-multiple-products) for why there's a second product on the same backend at all). Locations, bookings, job cards, capacity.
+`workshop`, the second product's domain tables (see [One backend, multiple products](/blog/one-backend-multiple-products/) for why there's a second product on the same backend at all). Locations, bookings, job cards, capacity.
 
 `platform`, internal-only: billing cycles, audit entries, admin tooling, feature policy. Nothing a customer's session ever touches.
 

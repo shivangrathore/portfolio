@@ -1,33 +1,63 @@
 ---
-import { getCollection, render } from "astro:content";
-import Post from "@/layouts/Post.astro";
+import type { GetStaticPaths } from "astro";
+import { render, type CollectionEntry } from "astro:content";
+import Article from "@/layouts/Article.astro";
+import PostCards from "@/components/PostCards.astro";
+import { getPosts } from "@/lib/content";
+import { minutesRead } from "@/lib/format";
 
-export async function getStaticPaths() {
-  const all = await getCollection("blog");
-  // Drafts stay out of the production build so they never reach the sitemap.
-  const posts = import.meta.env.DEV ? all : all.filter((p) => !p.data.draft);
-  return posts.map((post) => ({
-    params: { slug: post.id },
-    props: { post },
-  }));
+export const getStaticPaths = (async () => {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post, posts } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  post: CollectionEntry<"blog">;
+  posts: CollectionEntry<"blog">[];
 }
 
-const { post } = Astro.props;
-const { Content, headings, remarkPluginFrontmatter } = await render(post);
+const { post, posts } = Astro.props;
+const { Content, headings } = await render(post);
+const d = post.data;
+
+// Same topic first, newest first; topped up with featured posts so every
+// post ends with somewhere to go next.
+const others = posts.filter((p) => p.id !== post.id && !p.data.draft);
+const sameTopic = d.topic ? others.filter((p) => p.data.topic === d.topic) : [];
+const related = [
+  ...sameTopic,
+  ...others.filter((p) => p.data.featured && !sameTopic.includes(p)),
+].slice(0, 3);
 ---
 
-<Post
-  title={post.data.title}
-  description={post.data.description}
-  pubDate={post.data.pubDate}
-  updatedDate={post.data.updatedDate}
-  minutesRead={remarkPluginFrontmatter.minutesRead}
-  tags={post.data.tags}
+<Article
+  kind="post"
+  path={`/blog/${post.id}/`}
+  title={d.title}
+  seoTitle={d.seoTitle}
+  description={d.description}
+  pubDate={d.pubDate}
+  updatedDate={d.updatedDate}
+  readingTime={minutesRead(post.body)}
+  tags={d.tags}
+  crumb={d.topic}
   headings={headings}
-  backHref="/blog/"
-  backLabel="Back to blog"
-  sectionName="Blog"
-  articleType="BlogPosting"
 >
   <Content />
-</Post>
+  {
+    related.length > 0 && (
+      <section slot="after" class="related" aria-labelledby="related-title">
+        <h2 id="related-title">Read next</h2>
+        <PostCards posts={related} />
+      </section>
+    )
+  }
+</Article>
+
+<style>
+  .related h2 {
+    margin-bottom: 1rem;
+    font-size: 1.25rem;
+    letter-spacing: -0.02em;
+  }
+</style>

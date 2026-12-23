@@ -1,54 +1,51 @@
 ---
 import Base from "@/layouts/Base.astro";
-import Button from "@/components/Button.astro";
-import Icon from "@/components/icons/Icon.astro";
-import { NAV_ITEMS } from "@/lib/constants";
+import Icon from "@/components/Icon.astro";
+import { RESUME_URL } from "@/lib/site";
 ---
 
-<Base
-  title="Not found"
-  description="That page does not exist. Here is the work and the writing instead, or download the resume."
->
-  <div class="shell grid gap-x-12 gap-y-10 py-24 md:py-32 lg:grid-cols-12">
-    <div class="lg:col-span-7">
-      <p class="label text-accent">Error 404</p>
-      <h1 class="mt-5 text-display text-balance">This page is not here</h1>
-      <p class="measure mt-6 text-lg leading-relaxed text-muted">
-        The link is wrong, or the page moved. Either way, everything on the site
-        is one click away on the right.
+<Base title="Not found" description="This page does not exist." noindex>
+  <section class="nf">
+    <div class="wrap">
+      <p class="eyebrow">404</p>
+      <h1 class="nf__title">Nothing at this address.</h1>
+      <p class="lead">
+        It may have moved when the site was rebuilt. The work, the writing and the resume are all
+        one click away.
       </p>
-      <div class="mt-9 flex flex-wrap gap-3">
-        <Button variant="primary" href="/">
-          Back home
-          <Icon
-            name="arrow-right"
-            class="size-4 transition-transform group-hover/btn:translate-x-0.5"
-          />
-        </Button>
-        <Button href="/contact/">Start a project</Button>
+      <div class="nf__links">
+        <a class="btn btn--primary" href="/">Home <Icon name="arrow-right" /></a>
+        <a class="btn btn--secondary" href="/work/">Work</a>
+        <a class="btn btn--secondary" href="/blog/">Writing</a>
+        <a class="btn btn--secondary" href={RESUME_URL} target="_blank" rel="noopener">
+          Resume <Icon name="download" />
+        </a>
       </div>
     </div>
-
-    <nav class="lg:col-span-5">
-      <p class="label">Everything else</p>
-      <ul class="mt-4 border-t border-line">
-        {
-          NAV_ITEMS.map((item) => (
-            <li>
-              <a
-                href={item.href}
-                class="group flex items-center justify-between border-b border-line py-3.5 text-sm text-fg transition-colors hover:bg-surface hover:text-accent"
-              >
-                {item.name}
-                <Icon
-                  name="arrow-right"
-                  class="size-4 text-faint transition-transform group-hover:translate-x-0.5 group-hover:text-accent"
-                />
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </nav>
-  </div>
+  </section>
 </Base>
+
+<style>
+  .nf {
+    padding-block: clamp(4rem, 3rem + 7vw, 9rem);
+  }
+
+  .nf__title {
+    margin-top: 1rem;
+    font-size: clamp(2.4rem, 1.6rem + 3.2vw, 3.9rem);
+    letter-spacing: -0.045em;
+    line-height: 1.04;
+  }
+
+  .lead {
+    margin-top: 1.1rem;
+    max-width: 36rem;
+  }
+
+  .nf__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 2rem;
+  }
+</style>

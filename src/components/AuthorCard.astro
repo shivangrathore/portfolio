@@ -1,0 +1,73 @@
+---
+import Icon from "@/components/Icon.astro";
+import Portrait from "@/components/Portrait.astro";
+import { NAME, EMAIL, RESUME_URL, OPEN_TO } from "@/lib/site";
+---
+
+<aside class="author card" aria-label="About the author">
+  <Portrait class="pic" width={112} sizes="3.5rem" />
+  <div>
+    <p class="name">{NAME}</p>
+    <p class="bio">
+      Backend-leaning full stack engineer in India. I lead backend engineering at Hauldrive, a UK
+      fleet-compliance platform, and co-founded Finalist, an esports platform. Most of what I write
+      about broke in production first.
+    </p>
+    <p class="links">
+      <span class="status">{OPEN_TO}.</span>
+      <a class="go" href={RESUME_URL} target="_blank" rel="noopener">
+        Resume
+        <Icon name="download" />
+      </a>
+      <a class="go" href={`mailto:${EMAIL}`}>
+        Email
+        <Icon name="arrow-right" />
+      </a>
+      <a class="go" href="/about/">
+        About
+        <Icon name="arrow-right" />
+      </a>
+    </p>
+  </div>
+</aside>
+
+<style>
+  .author {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    gap: 1rem 1.25rem;
+    padding: 1.5rem;
+  }
+
+  .author :global(.pic) {
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--bg-2);
+  }
+
+  .name {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .bio {
+    margin-top: 0.35rem;
+    font-size: 0.9375rem;
+    color: var(--muted);
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
+    margin-top: 1rem;
+    font-size: 0.875rem;
+  }
+
+  .links .status {
+    color: var(--muted);
+  }
+</style>

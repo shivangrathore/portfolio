@@ -1,0 +1,15 @@
+title: "ytclip"
+description: "Clips a section out of a YouTube video or livestream VOD from a terminal UI. It downloads only the requested time range, then optionally converts to H.264 for editing."
+year: "2026"
+language: "Go"
+technologies:
+  - Go
+  - Bubble Tea
+  - yt-dlp
+  - ffmpeg
+  - GitHub Actions
+highlights:
+  - "One binary for Linux, macOS and Windows, built and released by GitHub Actions"
+  - "Fetches yt-dlp and ffmpeg itself when they are missing; --doctor reports what is installed and which encoders work"
+github: "https://github.com/shivangrathore/ytclip"
+order: 30
