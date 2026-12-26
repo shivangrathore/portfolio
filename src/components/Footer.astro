@@ -152,6 +152,13 @@ const elsewhere = [
     color: var(--muted);
   }
 
+  /* Room for the floating pill (Header.astro). */
+  @media (max-width: 39.99rem) {
+    .foot {
+      padding-bottom: 6rem;
+    }
+  }
+
   @media (min-width: 48rem) {
     .foot {
       grid-template-columns: minmax(0, 1fr) auto;
